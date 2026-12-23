@@ -11,6 +11,7 @@
 # 선택 Repository Variable (Settings > Secrets and variables > Actions > Variables):
 #   QA_BASE_URL        배포 후 자동 실행 시 사용할 기본 대상 URL
 #                      (없으면 아래 workflow_dispatch 기본값을 사용)
+#   JIRA_ISSUE_TYPE    결함용 작업 유형 이름 (기본 Bug)
 #
 # 동작:
 #   - workflow_dispatch: base_url / bug_mode 를 지정해 수동 실행 (정상 모드·결함 모드 증빙용)
@@ -86,13 +87,13 @@ jobs:
 
     steps:
       - name: 저장소 체크아웃
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # 배포 후 실행이면 배포된 커밋의 테스트를 쓴다.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Node.js 20 설정
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: 'npm'
@@ -186,7 +187,7 @@ jobs:
       # 실패 시 증빙 아티팩트 (성공 시에도 HTML 리포트 보관용으로 always 실행)
       - name: 아티팩트 업로드 — playwright-report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: playwright-report/
@@ -195,7 +196,7 @@ jobs:
 
       - name: 아티팩트 업로드 — test-results (스크린샷·Trace·results.json)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/
@@ -222,7 +223,7 @@ jobs:
           JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
           JIRA_PROJECT_KEY: ${{ secrets.JIRA_PROJECT_KEY }}
-          JIRA_ISSUE_TYPE: Bug
+          JIRA_ISSUE_TYPE: ${{ vars.JIRA_ISSUE_TYPE || 'Bug' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ ! -f scripts/report-to-jira.mjs ]; then
