@@ -128,9 +128,9 @@ function shortUrl(url) {
   }
 }
 
+/** 실행 로그가 공개되므로 토큰은 일부도 남기지 않고 설정 여부만 알린다. */
 function maskToken(token) {
-  if (!token) return '(없음)';
-  return token.length <= 8 ? '***' : `${token.slice(0, 3)}***${token.slice(-2)}`;
+  return token ? '(설정됨)' : '(없음)';
 }
 
 // -----------------------------------------------------------------------------
@@ -806,7 +806,7 @@ async function main() {
   log(`리포트: ${CFG.reportFile}`);
   log(
     `설정: Jira ${CFG.jiraBaseUrl ? shortUrl(CFG.jiraBaseUrl) : '(미설정)'} / project=${CFG.jiraProjectKey || '(없음)'} / ` +
-      `email=${CFG.jiraEmail ? maskEmail(CFG.jiraEmail) : '(없음)'} / token=${maskToken(CFG.jiraToken)} / ` +
+      `email=${CFG.jiraEmail ? '(설정됨)' : '(없음)'} / token=${maskToken(CFG.jiraToken)} / ` +
       `GitHub ${CFG.githubRepo || '(없음)'} / token=${maskToken(CFG.githubToken)} / dryRun=${CFG.dryRun}`,
   );
 
@@ -875,13 +875,6 @@ async function main() {
     log('! 일부 등록에 실패했습니다. 위 로그의 오류 메시지를 확인하세요.');
     process.exitCode = 1;
   }
-}
-
-function maskEmail(email) {
-  const [local, domain] = String(email).split('@');
-  if (!domain) return '***';
-  const head = local.slice(0, 2);
-  return `${head}***@${domain}`;
 }
 
 // 테스트 하네스에서 함수만 불러 쓸 수 있도록 QA_REPORT_LIBRARY=1 이면 main 을 실행하지 않는다.
