@@ -1,0 +1,20 @@
+passed	e2e	[TC-01] 유효한 계정으로 로그인
+passed	e2e	[TC-02] 잘못된 비밀번호로 로그인
+passed	e2e	[TC-03] 비로그인 상태에서 /bookings 직접 접근
+passed	e2e	[TC-08] 날짜·시간·인원 1명 선택 후 예약 확정
+passed	e2e	[TC-09] 잔여 정원 1명인 슬롯에 2명 예약 시도
+passed	e2e	[TC-10] 인원 0명 또는 과거 날짜 선택 시도
+passed	e2e	[TC-11] 2명 + 정액/정률 쿠폰 총액 검증
+passed	e2e	[TC-12] 만료·최소 금액 미달 쿠폰 적용 시도
+passed	e2e	[TC-13] 확정된 예약 취소
+passed	e2e	[TC-04] 카테고리 필터 선택
+passed	e2e	[TC-05] 키워드 검색 + 가격 낮은순 정렬
+passed	e2e	[TC-06] 존재하지 않는 키워드 검색
+failed	e2e	[TC-07] 카테고리 필터 유지 상태에서 키워드 검색
+passed	e2e	[TC-15] 모바일(390×844) 주요 4화면 순회
+passed	e2e	[TC-15] 데스크톱(1280×720) 주요 4화면 순회
+passed	api	[TC-03] API: 토큰 없이 예약 API 호출
+passed	api	[TC-09] API: 정원을 넘는 예약 요청
+passed	api	[TC-11] API: 2명 + 정액/정률 쿠폰 응답 금액
+passed	api	[TC-13] API: 예약 취소와 정원 복구
+passed	api	[TC-14] API: 이미 취소된 예약 재취소
