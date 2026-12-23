@@ -1,0 +1,29 @@
+import { ITEMS, SLOT_CAPACITY } from '../../app/src/shared/catalog.ts';
+import { addDays, kstToday } from '../../app/src/shared/date.ts';
+
+export { ITEMS, SLOT_CAPACITY };
+
+export const USER = { email: 'demo@example.com', password: 'demo1234', name: '김하루' };
+export const OTHER_USER = { email: 'guest@example.com', password: 'guest1234', name: '이나들' };
+
+export const COUPON = {
+  fixed: { code: 'WELCOME5000', amount: 5000 },
+  percent: { code: 'HARU10', rate: 0.1 },
+  expired: 'SUMMER2026',
+  minAmount: 'VIP30000',
+};
+
+/** 단가 45,000원 */
+export const ITEM = { id: 1, name: '제주 돌담 도자기 클래스', price: 45000 };
+
+export const dayAfter = (days: number): string => addDays(kstToday(), days);
+export const slotId = (itemId: number, date: string, time: string): string =>
+  `${itemId}_${date}_${time.replace(':', '')}`;
+
+/** 시드 데이터가 고정해 둔 경계값 슬롯 */
+export const oneLeftSlot = () => ({ date: dayAfter(1), time: '11:00' });
+export const soldOutSlot = () => ({ date: dayAfter(1), time: '14:00' });
+/** 여유가 있고 전액 환불되는 슬롯 */
+export const openSlot = () => ({ date: dayAfter(5), time: '18:00' });
+
+export const won = (amount: number): string => `${amount.toLocaleString('ko-KR')}원`;

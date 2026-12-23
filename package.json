@@ -1,0 +1,32 @@
+{
+  "name": "booking-qa-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "가상 예약 스토어 QA 자동화 데모 (Playwright · GitHub Actions · Jira Cloud)",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build:sw": "vite build -c vite.sw.config.ts",
+    "dev": "npm run build:sw && vite",
+    "build": "npm run build:sw && vite build",
+    "serve": "node scripts/serve-pages.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

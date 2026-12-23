@@ -1,0 +1,7 @@
+node_modules/
+dist/
+app/public/sw.js
+test-results/
+playwright-report/
+*.local
+.DS_Store
