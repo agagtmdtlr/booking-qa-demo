@@ -22,7 +22,7 @@
 ┌─────────────────────────────────────────────────────────────────────┐
 │ 2) GitHub Actions — Playwright 원격 E2E 검증                          │
 │    BASE_URL=배포 주소, BUG_MODE="1,2,3" → TARGET_URL=?bug=1,2,3        │
-│    npx playwright test --reporter=json,html                          │
+│    npx playwright test --reporter=list,json,html                     │
 │    · 실패 시 screenshot / trace / video 수집                          │
 │    · 아티팩트 업로드: playwright-report/, test-results/               │
 └──────────────────────────────┬──────────────────────────────────────┘
@@ -81,7 +81,7 @@
 2. **대상 URL 은 끝에 `/` 가 붙어서 전달**됩니다. 테스트에서는 앞에 `/` 가 없는 상대 경로로 이동하세요.
    ```ts
    // tests/helpers/app.ts 예시
-   export const BASE_URL = process.env.BASE_URL ?? 'http://localhost:5173/';
+   export const BASE_URL = process.env.BASE_URL || 'http://localhost:5173/booking-qa-demo/';
    export const BUG_MODE = process.env.BUG_MODE ?? '';
 
    /** 현재 모드(?bug=)를 유지한 상대 경로 URL */
@@ -118,7 +118,7 @@
    },
    reporter: [['html', { open: 'never' }], ['json', { outputFile: 'test-results/results.json' }], ['list']],
    ```
-   > 워크플로우는 `PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/results.json` 도 함께 넘깁니다. CLI의 `--reporter=json,html` 이 config의 reporter를 대체하므로 JSON은 env 값 경로에 저장됩니다.
+   > 워크플로우는 `PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/results.json` 도 함께 넘깁니다. CLI의 `--reporter=list,json,html` 이 config의 reporter를 대체하므로 JSON은 env 값 경로에 저장됩니다.
 6. **`package.json`** 에 `@playwright/test` 와 스크립트(`"test:e2e": "playwright test"`)를 두고 `package-lock.json` 을 커밋하면 `npm ci` 로 빠르게 설치됩니다.
 
 ---
@@ -129,12 +129,15 @@
    - https://www.atlassian.com/software/jira/free 접속 → **Get it free** (또는 https://www.atlassian.com/software/jira/pricing 에서 Free 선택)
    - Atlassian 계정(이메일) 생성 → 사이트 이름 입력 (예: `qa-demo-park`) → 사이트 주소가 `https://qa-demo-park.atlassian.net` 형태로 만들어집니다.
 2. **프로젝트 만들기**
-   - Jira에서 **Projects > Create project** → **Software development > Kanban**(또는 Scrum) 선택
+   - Jira에서 **Spaces > Create space** → **Software development > Kanban**(또는 Scrum) 선택
+     (Jira는 프로젝트를 Space, 이슈 타입을 Work type으로 부릅니다. 예전 화면이나 글에는 Project, Issue type으로 나옵니다.)
    - 이름: `예약 스토어 QA` / Key: **`QA`** (다른 키를 쓰면 `JIRA_PROJECT_KEY` 에 그 값을 그대로 넣습니다)
-   - 만든 프로젝트의 **Project settings > Issue types** 에서 **Bug** 타입이 있는지 확인 (없으면 Bug를 추가하거나, 그 프로젝트에 있는 결함용 타입 이름을 `JIRA_ISSUE_TYPE` env로 지정 — `qa.yml` 의 `JIRA_ISSUE_TYPE: Bug` 부분을 수정)
+   - 만든 Space의 **Space settings > Work types** 에 **Bug** 가 있는지 확인 (없으면 **Add work type** 으로 추가). 이름이 다르면(예: 한국어 이름) 저장소 Variable `JIRA_ISSUE_TYPE` 에 그 이름을 그대로 넣습니다
 3. **API 토큰 발급**
    - https://id.atlassian.com/manage-profile/security/api-tokens 접속 → **Create API token**
    - 이름: `qa-demo-ci` → 생성된 토큰을 **그 자리에서 복사** (다시 볼 수 없음)
+   - **Create API token with scopes** 가 아니라 **Create API token** 을 고르세요. 스크립트는 사이트 주소(`https://<사이트>.atlassian.net`)로 호출하는데, scope 토큰은 `api.atlassian.com` 주소로만 쓸 수 있습니다.
+   - 만료일은 1~365일 중에서 고릅니다. 포트폴리오를 보여 줄 기간보다 넉넉하게 잡고, 만료되면(Jira 401) 새로 발급해 Secret을 바꿉니다.
    - 토큰은 GitHub Secrets에만 저장하고 채팅·문서·커밋에 절대 남기지 않습니다.
 4. **값 정리**
 
@@ -165,10 +168,12 @@
    - 저장소의 **Settings > Actions > General > Workflow permissions** 가 기본값이어도 step/job의 `permissions` 선언이 우선합니다.
 5. **Variables** 탭 → **New repository variable** (선택)
    - `QA_BASE_URL` = `https://<user>.github.io/booking-qa-demo/`
-   - push / pull_request로 자동 실행할 때 사용할 기본 대상 URL입니다. (workflow_dispatch는 입력창 `base_url` 이 우선)
+   - main 배포가 끝난 뒤 자동 실행할 때 사용할 기본 대상 URL입니다. (workflow_dispatch는 입력창 `base_url` 이 우선, pull_request는 러너에서 빌드한 스토어를 검증)
+   - `JIRA_ISSUE_TYPE` = 결함용 작업 유형 이름 (기본 `Bug`, 이름이 다를 때만 등록)
 6. 저장소 **Settings > Pages** → **Build and deployment > Source: GitHub Actions** (또는 데모 앱 배포 방식에 맞게) 로 GitHub Pages 활성화
 7. 저장소 **Settings > General > Features > Issues** 체크 (공개 GitHub Issues 미러링용)
-8. `qa.yml` 의 `workflow_dispatch` 기본값 `https://agagtmdtlr.github.io/booking-qa-demo/` 을 실제 Pages 주소로 수정하세요.
+8. `qa.yml` 의 `workflow_dispatch` 기본값은 `https://agagtmdtlr.github.io/booking-qa-demo/` 입니다. Pages 주소가 다르면 수정하세요.
+9. Pages 설정을 켠 뒤 **Actions > Deploy (GitHub Pages) > Run workflow** 로 첫 배포를 실행합니다. 배포가 끝나면 QA 워크플로우가 정상 모드로 이어서 실행됩니다.
 
 ---
 
@@ -238,7 +243,7 @@
 | `reporter` JSON 파일이 없음 (`리포트 파일이 없어 건너뜁니다`) | `playwright.config` 의 reporter 설정과 `PLAYWRIGHT_JSON_OUTPUT_NAME` 경로를 확인. 테스트가 실행 전에 죽은 경우에는 리포트가 없을 수 있음 — Actions 로그 확인. |
 | Jira 401 | `JIRA_EMAIL` / `JIRA_API_TOKEN` 불일치. 토큰 재발급 후 Secret 갱신. |
 | Jira 404 | `JIRA_BASE_URL` 에 `https://` 와 `.atlassian.net` 포함 여부, `JIRA_PROJECT_KEY` 대소문자 확인. |
-| Jira 400 (이슈 생성) | 프로젝트에 `Bug` 이슈 타입이 없는 경우가 흔합니다. `qa.yml` 의 `JIRA_ISSUE_TYPE` 을 프로젝트에 있는 타입 이름으로 바꾸세요. 필수 필드(담당자 등)가 강제된 프로젝트/팀 관리 워크플로우면 필드 스킴을 기본값으로. |
+| Jira 400 (이슈 생성) | 프로젝트에 `Bug` 이슈 타입이 없는 경우가 흔합니다. 저장소 Variable `JIRA_ISSUE_TYPE` 에 그 Space에 있는 작업 유형 이름을 넣으세요. 필수 필드(담당자 등)가 강제된 프로젝트/팀 관리 워크플로우면 필드 스킴을 기본값으로. |
 | `POST /rest/api/3/search/jql` 실패 | 스크립트가 자동으로 구 `/rest/api/3/search` 로 재시도합니다. |
 | 첨부가 안 붙음 | 파일이 없거나 0바이트, 또는 `MAX_ATTACHMENT_BYTES`(기본 10MB) 초과. Trace zip은 기본 미첨부 — 첨부하려면 `ATTACH_TRACE: 'true'` 를 env에 추가. |
 | GitHub Issues mirror 권한 오류 (403) | 포크 PR에서 실행하면 `GITHUB_TOKEN` 이 읽기 전용입니다. 같은 저장소 브랜치/`workflow_dispatch` 로 실행하거나 fork PR은 `mirror_to_github` 를 끄세요. |

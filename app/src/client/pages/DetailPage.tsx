@@ -151,7 +151,7 @@ function BookingForm({ item, onBooked }: { item: ItemDetail; onBooked: () => voi
       <form className="coupon" onSubmit={applyCoupon}>
         <label>
           쿠폰 코드
-          <input name="coupon" autoComplete="off" list="coupon-codes" />
+          <input name="coupon" autoComplete="off" list="coupon-codes" placeholder="예: WELCOME5000" />
         </label>
         <datalist id="coupon-codes">
           {COUPONS.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}

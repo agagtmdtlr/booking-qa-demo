@@ -1,4 +1,4 @@
-import { ITEM } from '../helpers/data.ts';
+import { ITEM, openSlot } from '../helpers/data.ts';
 import { expect, expected, test } from '../helpers/fixtures.ts';
 
 const VIEWPORTS = [
@@ -34,8 +34,12 @@ for (const { name, ...viewport } of VIEWPORTS) {
 
       await detailPage.open(ITEM.id);
       await check('상세');
+      await detailPage.selectSlot(openSlot());
+      await detailPage.bookButton.click();
+      await detailPage.success.waitFor();
 
       await bookingPage.open();
+      await bookingPage.rows.first().waitFor();
       await check('내 예약');
 
       expect(problems).toEqual([]);

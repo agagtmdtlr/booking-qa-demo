@@ -56,7 +56,7 @@ button[aria-pressed='true'] { border-color: var(--brand); background: var(--bran
 .bug-banner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 20px; background: #5b1f18; color: #fff; font-size: 0.9rem; }
 .bug-banner a { color: #ffd9a0; }
 
-.footer { max-width: 1080px; margin: 0 auto; padding: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+.footer { max-width: 1080px; margin: 0 auto; padding: 20px; color: var(--muted); font-size: 0.85rem; }
 .footer a { margin-right: 10px; }
 
 .intro { display: grid; gap: 16px; }
@@ -85,6 +85,7 @@ button[aria-pressed='true'] { border-color: var(--brand); background: var(--bran
 .art-show { --art-bg: #dfe5f3; background: var(--art-bg); color: #4a63a8; }
 
 .panel { padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.page > .notice { margin-top: 20px; }
 .notice { padding: 56px 20px; border: 1px dashed var(--line); border-radius: 14px; text-align: center; color: var(--muted); }
 .notice strong, .notice h1 { color: var(--ink); }
 .message { padding: 10px 14px; border-radius: 10px; background: #f0eee7; font-size: 0.93rem; }
