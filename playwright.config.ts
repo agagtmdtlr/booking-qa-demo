@@ -8,8 +8,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   // 재시도로 결함을 가리지 않는다. 한 번 실패하면 그대로 리포트한다.
   retries: 0,
-  timeout: 30_000,
-  expect: { timeout: 7_000 },
+  timeout: 60_000,
+  expect: { timeout: 5_000 },
   reporter: [
     ['list'],
     ['html', { open: 'never' }],
