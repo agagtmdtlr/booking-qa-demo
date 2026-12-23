@@ -15,7 +15,11 @@ for (const { name, ...viewport } of VIEWPORTS) {
       page.on('console', (message) => message.type() === 'error' && problems.push(`콘솔: ${message.text()}`));
       page.on('pageerror', (error) => problems.push(`예외: ${error.message}`));
       page.on('response', (res) => res.status() >= 400 && problems.push(`${res.status()}: ${res.url()}`));
-      page.on('requestfailed', (req) => problems.push(`요청 실패: ${req.url()}`));
+      page.on('requestfailed', (req) => {
+        const reason = req.failure()?.errorText ?? '';
+        // 다음 화면으로 넘어가면서 브라우저가 취소한 요청은 결함이 아니다.
+        if (reason !== 'net::ERR_ABORTED') problems.push(`요청 실패(${reason}): ${req.url()}`);
+      });
 
       const check = async (screen: string) => {
         const overflow = await page.evaluate(
