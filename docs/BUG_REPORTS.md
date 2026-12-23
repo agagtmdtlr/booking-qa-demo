@@ -3,11 +3,11 @@
 자동화가 결함을 실제로 잡아내는지 보여 주려고 일부러 넣은 결함 3건이다.
 주소에 `?bug=1`, `?bug=2`, `?bug=3`을 붙이면 켜지고, `?bug=`(빈 값)으로 끈다.
 
-| ID | 제목 | 심각도 | 우선순위 | 발견 TC | Jira |
-| --- | --- | --- | --- | --- | --- |
-| BUG-01 | 정원을 넘겨도 예약이 확정됨 | Critical | P0 | TC-09 (E2E, API) | 연동 후 기록 |
-| BUG-02 | 2명 이상이면 쿠폰 할인이 인원수만큼 중복 계산됨 | Critical | P0 | TC-11 (E2E, API) | 연동 후 기록 |
-| BUG-03 | 검색하면 카테고리 필터가 풀림 | Major | P1 | TC-07 (E2E) | 연동 후 기록 |
+| ID | 제목 | 심각도 | 우선순위 | 발견 TC | GitHub Issue | Jira |
+| --- | --- | --- | --- | --- | --- | --- |
+| BUG-01 | 정원을 넘겨도 예약이 확정됨 | Critical | P0 | TC-09 (E2E, API) | [#1](https://github.com/agagtmdtlr/booking-qa-demo/issues/1) | 연동 후 기록 |
+| BUG-02 | 2명 이상이면 쿠폰 할인이 인원수만큼 중복 계산됨 | Critical | P0 | TC-11 (E2E, API) | [#2](https://github.com/agagtmdtlr/booking-qa-demo/issues/2) | 연동 후 기록 |
+| BUG-03 | 검색하면 카테고리 필터가 풀림 | Major | P1 | TC-07 (E2E) | [#3](https://github.com/agagtmdtlr/booking-qa-demo/issues/3) | 연동 후 기록 |
 
 공통 환경: Chromium(Playwright), 1280×720, ko-KR, Asia/Seoul. 계정 `demo@example.com` / `demo1234`.
 아래 실제 결과와 오류 로그는 2026-12-23 GitHub Actions 실행에서 가져왔다.
