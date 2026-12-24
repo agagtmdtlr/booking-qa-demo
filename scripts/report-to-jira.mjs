@@ -886,6 +886,17 @@ if (process.env.QA_REPORT_LIBRARY !== '1') {
 }
 
 export {
+  CFG,
+  adfBulletList,
+  adfCodeBlock,
+  adfDoc,
+  adfHeading,
+  adfLink,
+  adfParagraph,
+  adfText,
+  githubFetch,
+  jiraFetch,
+  truncate,
   buildSummary,
   buildIssuePayload,
   buildCommentAdf,

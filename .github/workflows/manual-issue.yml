@@ -1,0 +1,40 @@
+# 이슈 제보 패널(?qa=1)로 올린 GitHub 이슈를 Jira에 등록한다.
+#   - 저장소 주인이 [QA-MANUAL] 제목으로 올린 이슈: 바로 등록
+#   - 다른 사람이 올린 이슈: 관리 권한이 있는 사람이 qa-manual 라벨을 붙이면 등록
+name: 수동 제보 → Jira
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: manual-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  register:
+    name: Jira 등록
+    if: >-
+      startsWith(github.event.issue.title, '[QA-MANUAL]') &&
+      ((github.event.action == 'opened' && github.event.issue.author_association == 'OWNER') ||
+       (github.event.action == 'labeled' && github.event.label.name == 'qa-manual'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      # 이슈 제목과 본문은 셸에 넣지 않고 이벤트 파일로만 읽는다.
+      - run: node scripts/issue-to-jira.mjs
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_PROJECT_KEY: ${{ secrets.JIRA_PROJECT_KEY }}
+          JIRA_ISSUE_TYPE: ${{ vars.JIRA_ISSUE_TYPE || 'Bug' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

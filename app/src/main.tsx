@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './client/App.tsx';
 import { startApi } from './client/api.ts';
+import { startRecorder } from './client/qa/recorder.ts';
 import './styles.css';
 
 const root = createRoot(document.getElementById('root')!);
 
+startRecorder();
 startApi().then(
   () =>
     root.render(

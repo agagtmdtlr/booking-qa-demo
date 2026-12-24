@@ -1,7 +1,10 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { BUG_INFO } from '../shared/bugs.ts';
+import { APP_VERSION } from '../shared/version.ts';
 import { api } from './api.ts';
 import { bugMode, bugs } from './bugMode.ts';
+import { QaPanel } from './qa/QaPanel.tsx';
+import { qaMode } from './qa/mode.ts';
 import { clearSession, useSession } from './session.ts';
 import { BookingsPage } from './pages/BookingsPage.tsx';
 import { DetailPage } from './pages/DetailPage.tsx';
@@ -25,6 +28,7 @@ export function App() {
         </Routes>
       </main>
       <Footer />
+      {qaMode && <QaPanel />}
     </>
   );
 }
@@ -92,6 +96,11 @@ function Footer() {
           <a key={id} href={`${HOME}?bug=${id}`} title={info.title}>{info.code}</a>
         ))}
         <a href={`${HOME}?bug=1,2,3`}>전체</a>
+      </p>
+      <p>
+        수동 검증:{' '}
+        <a href={`${HOME}?qa=${qaMode ? '' : '1'}`}>{qaMode ? '이슈 제보 패널 끄기' : '이슈 제보 패널 켜기'}</a>
+        버전 {APP_VERSION}
       </p>
     </footer>
   );

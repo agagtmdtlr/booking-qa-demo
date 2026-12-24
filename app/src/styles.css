@@ -137,3 +137,14 @@ label input { width: 100%; min-width: 0; font-weight: 400; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
   .panel { padding: 18px 16px; }
 }
+
+textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; font-weight: 400; line-height: 1.5; resize: vertical; }
+.qa-button { position: fixed; right: 20px; bottom: 20px; z-index: 10; border-color: #3d3d8f; border-radius: 999px; background: #3d3d8f; color: #fff; font-weight: 600; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); }
+.qa-panel { position: fixed; inset: 0 0 0 auto; z-index: 10; display: grid; align-content: start; gap: 12px; width: min(440px, 100%); padding: 18px; overflow-y: auto; border-left: 1px solid var(--line); background: var(--surface); box-shadow: -6px 0 24px rgb(0 0 0 / 0.18); }
+.qa-head { display: flex; align-items: center; justify-content: space-between; }
+.qa-panel select { width: 100%; font-weight: 400; }
+.qa-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.qa-panel pre { max-height: 220px; margin: 8px 0 0; padding: 10px; overflow: auto; border-radius: 10px; background: #f0eee7; font-size: 0.78rem; white-space: pre-wrap; }
+.qa-panel summary { cursor: pointer; }
+.qa-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.qa-submit { display: grid; place-items: center; flex: 1 0 100%; min-height: 44px; border-radius: 10px; background: #3d3d8f; color: #fff; font-weight: 600; text-decoration: none; }
