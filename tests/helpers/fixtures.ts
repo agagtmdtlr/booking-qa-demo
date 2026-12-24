@@ -30,5 +30,5 @@ export const test = base.extend<Fixtures>({
 
 export { expect };
 
-/** Jira 이슈의 "기대 결과"에 들어갈 문구 */
+/** GitHub Issues 리포트의 "기대 결과"에 들어갈 문구 */
 export const expected = (description: string) => ({ annotation: { type: 'expected', description } });

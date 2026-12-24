@@ -77,5 +77,5 @@ booking-qa-demo/
 
 - [ ] 정상 모드(`BUG_MODE=""`) CI 통과 배지 + HTML 리포트 캡처
 - [ ] 결함 모드(`BUG_MODE="1,2,3"`) 실패 리포트 + Trace·스크린샷 첨부
-- [ ] `docs/BUG_REPORTS.md`에 실제 JIRA 이슈 형식으로 결함 3건 기록 (심각도/재현절차/기대결과/실제결과)
+- [ ] `docs/BUG_REPORTS.md`에 GitHub Issues 형식(심각도·우선순위·영향 범위·재현절차·기대/실제결과)으로 결함 3건 기록
 - [ ] README에 요구사항 → TC → 자동화 코드 추적성 표와 실행 명령어 정리

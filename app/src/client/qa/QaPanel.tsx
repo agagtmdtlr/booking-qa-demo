@@ -131,7 +131,7 @@ export function QaPanel() {
           기록 새로 시작
         </button>
       </div>
-      <p className="hint">스크린샷과 로그 파일은 GitHub 작성 화면에 끌어다 넣어 주세요.</p>
+      <p className="hint">GitHub Issues로 바로 열리며, 저장소에서 <code>qa-manual</code> 라벨과 템플릿으로 관리해요. 스크린샷과 로그 파일은 GitHub 작성 화면에 끌어다 넣어 주세요.</p>
     </aside>
   );
 }

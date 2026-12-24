@@ -4,15 +4,15 @@
 
 가상 예약 스토어를 직접 만들고, 자동 검증과 수동 검증을 모두 다룬 SW QA 포트폴리오입니다.
 
-- **자동 검증**: 테스트 케이스를 Playwright로 자동화했습니다. 결함 3건을 스위치로 켜면 CI가 잡아내 Jira Cloud와 GitHub Issues에 등록합니다.
-- **수동 검증**: 테스트하다 이슈를 찾으면, 재현 스텝·사전조건·로그·버전이 채워진 제보를 화면에서 바로 만듭니다.
+- **자동 검증**: 예약·결제·검색·안정성을 다루는 **TC 18건(테스트 23개)이 배포 때마다 핵심 흐름 전체를 지키는 회귀 테스트 스위트**입니다. 의도적 결함 3건을 스위치로 켜면 CI가 잡아내 GitHub Issues에 라벨(`severity:*`, `priority:*`, `area:*`)과 구조화된 본문으로 등록합니다.
+- **수동 검증**: 테스트하다 이슈를 찾으면 `?qa=1` **이슈 제보** 패널이 재현 스텝·사전조건·로그·버전이 채워진 GitHub 이슈를 바로 열어 줍니다.
 
 | 바로 가기 | 주소 |
 | --- | --- |
 | 정상 모드 체험 | https://agagtmdtlr.github.io/booking-qa-demo/ |
 | 결함 모드 체험 | https://agagtmdtlr.github.io/booking-qa-demo/?bug=1,2,3 |
 | 이슈 제보 패널 체험 | https://agagtmdtlr.github.io/booking-qa-demo/?qa=1 |
-| 등록된 결함 | https://github.com/agagtmdtlr/booking-qa-demo/issues |
+| 등록된 결함 (GitHub Issues) | https://github.com/agagtmdtlr/booking-qa-demo/issues |
 | 결함 리포트 | [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md) |
 
 체험 계정은 `demo@example.com` / `demo1234`입니다. 실제 예약과 결제는 없고, 데이터는 방문자의 브라우저에만 남습니다.
@@ -24,15 +24,13 @@
 ```mermaid
 flowchart LR
   A[main에 푸시] --> B[GitHub Pages 배포]
-  B --> C[Playwright 정상 모드 검증]
+  B --> C[Playwright 정상 모드 회귀 검증<br/>TC 18건 · 테스트 23개]
   D[수동 실행<br/>bug_mode=1,2,3] --> E[Playwright 결함 모드 검증]
-  C -- 실패 시 --> F[report-to-jira.mjs]
+  C -- 실패 시 --> F[report-to-github.mjs]
   E -- 실패 --> F
-  F --> G[Jira Cloud 이슈·코멘트·스크린샷]
-  F --> H[GitHub Issues]
-  I[수동 검증<br/>?qa=1 이슈 제보 패널] --> J[내용이 채워진 GitHub 이슈]
-  J --> K[issue-to-jira.mjs]
-  K --> G
+  F --> G[GitHub Issues<br/>bug · qa-auto · tc-XX<br/>severity:* · priority:* · area:*]
+  G -- 같은 TC가 다시 실패 --> H[열린 이슈에 재실패 코멘트]
+  I[수동 검증<br/>?qa=1 이슈 제보 패널] --> J[내용이 채워진 GitHub 이슈<br/>[QA-MANUAL] · qa-manual]
 ```
 
 ## 추적성 표
@@ -59,7 +57,25 @@ flowchart LR
 | TC-18 | 이슈 만들기 | 필수 항목 확인, 모든 항목 포함, 주소 길이 제한 | [e2e/qa-panel](tests/e2e/qa-panel.spec.ts) | |
 
 TC 18건은 테스트 23개로 구현했습니다. 화면과 API를 따로 확인하는 TC가 4건, 화면 크기 두 가지로 도는 TC가 1건입니다.
-결함 모드 `1,2,3`에서는 TC-07, TC-09, TC-11의 테스트 5개가 실패하고 나머지 18개는 통과합니다.
+**정상 모드에서는 배포할 때마다 이 23개가 전부 통과해야 배포가 안전하다고 볼 수 있고**, 결함 모드 `1,2,3`에서는 TC-07, TC-09, TC-11의 테스트 5개가 실패하고 나머지 18개는 통과합니다.
+
+## 이슈 분류·우선순위 기준
+
+자동 리포트는 `scripts/report-to-github.mjs`의 `TC_META`를 보고 라벨과 본문을 만듭니다.
+
+| 구분 | 묻는 질문 | 값 | 이 데모의 예 |
+| --- | --- | --- | --- |
+| **심각도** (`severity:*`) | 문제가 일어나면 무엇이 얼마나 상하나 | `critical` 매출·데이터 정합성 손상 또는 핵심 흐름 완전 차단 / `major` 주요 기능 오동작 또는 사용자 혼란 유발 / `minor` 경미한 UI·문구·비핵심 문제 | BUG-01 오버부킹 `severity:critical` · BUG-03 필터 풀림 `severity:major` · TC-15 favicon 404 `severity:minor` |
+| **우선순위** (`priority:*`) | 언제까지 고쳐야 하나 | `P0` 즉시 수정 필요(릴리즈 차단) / `P1` 다음 배포 전 수정 필요 / `P2` 일정 여유 시 개선 | BUG-01·BUG-02 금전·데이터 손상 `priority:P0` · BUG-03 사용자 혼란 `priority:P1` |
+| **영역** (`area:*`) | 어디를 고쳐야 하나 | `area:booking` 예약 생성·정원·취소 / `area:pricing` 쿠폰·할인·결제 금액 / `area:search` 검색·필터·정렬 / `area:stability` 콘솔 에러·404·반응형 안정성 | BUG-01 `area:booking` · BUG-02 `area:pricing` · BUG-03 `area:search` |
+
+| 결함 | 심각도 | 우선순위 | 영역 | 산정 이유 |
+| --- | --- | --- | --- | --- |
+| BUG-01 정원을 넘겨도 예약이 확정됨 | Critical | P0 | `area:booking` | 오버부킹으로 현장 수용 불가 · 예약 데이터 정합성 훼손 |
+| BUG-02 2명 이상이면 쿠폰 할인 중복 계산 | Critical | P0 | `area:pricing` | 금전 손실 · 화면·API 공용 `pricing.ts` 오류라 일치 비교만으로는 탐지 불가 |
+| BUG-03 검색하면 카테고리 필터가 풀림 | Major | P1 | `area:search` | 예약은 가능하나 조건과 다른 상품이 섞여 노출 |
+
+같은 TC의 열린 이슈가 있으면 새 이슈 대신 코멘트로 재실패를 기록합니다. 이슈 본문 예시는 [#1](https://github.com/agagtmdtlr/booking-qa-demo/issues/1), [#2](https://github.com/agagtmdtlr/booking-qa-demo/issues/2), [#3](https://github.com/agagtmdtlr/booking-qa-demo/issues/3)에서 볼 수 있습니다.
 
 ## 수동 검증과 이슈 제보
 
@@ -74,11 +90,18 @@ TC 18건은 테스트 23개로 구현했습니다. 화면과 API를 따로 확�
 | 재현 스텝 | 자동, 수정 가능 | 클릭, 입력, 화면 이동 순서 |
 | 로그 | 자동 | API 요청과 응답, 콘솔 오류 |
 
-**GitHub 이슈로 열기**를 누르면 내용이 채워진 작성 화면이 열립니다. 저장소 주인이 올리면 GitHub Actions가 Jira에도 등록하고, 다른 사람의 제보는 `qa-manual` 라벨을 붙이면 등록됩니다.
+**GitHub 이슈로 열기**를 누르면 내용이 채워진 GitHub 이슈 작성 화면이 열립니다. 이슈는 GitHub Issues로 바로 생성되며, 저장소에서 `qa-manual` 라벨과 템플릿(`.github/ISSUE_TEMPLATE/qa-manual.yml`)으로 관리합니다.
 
 - 비밀번호, 이메일, 로그인 토큰은 기록하지 않습니다.
 - 기록은 이 탭에만 있고, 이슈를 올리기 전에는 어디로도 보내지 않습니다.
 - GitHub 주소 길이 제한을 넘으면 로그부터 줄입니다. 전체 기록은 **로그 파일 받기**로 첨부합니다.
+
+## 이 데모의 한계와 실무 확장 계획
+
+1. **Service Worker 모킹의 한계** — `/api/*`는 Service Worker가 응답하므로 실제 서버가 아니다. 동시 요청 경합(동시 예약으로 정원 경쟁), 네트워크 지연·타임아웃, 500 에러, DB 트랜잭션 롤백은 재현하지 못하며 부하·성능 테스트(k6 등)도 없다. 실무에서는 실제 API 서버를 대상으로 동시성·장애 주입·성능 시나리오를 별도 계층으로 추가해야 한다.
+2. **단일 브라우저(Chromium)·뷰포트 중심** — 지금은 Chromium의 두 뷰포트(390×844, 1280×720)만 돈다. Safari(WebKit)·Firefox, 실제 모바일 기기(브라우저스택/실기기 클라우드)로의 확장이 필요하다.
+3. **`retries: 0`의 양날의 검** — 데모에서는 재시도로 결함이 가려지지 않게 할 일부러 재시도를 끄었다. 실무에서는 플래키(flake)와 실제 결함을 구분하는 격리 정책, 실패 시 재시도·`trace`/영상 보존, 주기적 플래키 리포트가 함께 필요하다.
+4. **의도적 결함 스위치(`?bug=`)와 실제 회귀 결함의 차이** — 여기서 잡는 결함은 스위치로 켠 계획된 결함이라 통제된 시나리오다. 실제 회귀 결함은 예고 없이 다른 경로로 나타나고, 기대 문구를 하드코딩한 단언은 UI 문구 변경에 취약해 오탐(False Positive)이 날 수 있다. 문구는 역할(`role`)/상태 속성·데이터 계약 기준으로 단언하고, `TC-15`의 favicon 요청 실패처럼 환경·타이밍 오탐(예: 화면 이동 중 `net::ERR_ABORTED`)을 구분해 거르는 보정을 계속 넣어야 한다.
 
 ## 실행
 
@@ -103,7 +126,7 @@ $env:BUG_MODE='1,2,3'; npm run test:e2e
 ```
 
 배포된 주소를 검증하려면 `BASE_URL`에 그 주소를 넣습니다. 스토어만 띄우려면 `npm run dev`를 씁니다.
-GitHub에서는 **Actions > QA E2E (Playwright → Jira) > Run workflow**에서 실행합니다. `base_url`에 `local`을 넣으면 배포 없이 검증합니다.
+GitHub에서는 **Actions > QA E2E (Playwright → GitHub Issues) > Run workflow**에서 실행합니다. `base_url`에 `local`을 넣으면 배포 없이 검증합니다.
 
 ## 설계에서 고른 것
 
@@ -113,14 +136,16 @@ GitHub에서는 **Actions > QA E2E (Playwright → Jira) > Run workflow**에서 
 - **재시도 없음**: 재시도로 결함이 가려지지 않게 `retries: 0`으로 두었습니다.
 - **경계값 고정**: 모든 상품의 내일 11:00은 잔여 1명, 14:00은 마감입니다. 언제 열어도 같은 조건을 재현할 수 있습니다.
 - **배포 후 검증**: 푸시 직후가 아니라 배포가 끝난 뒤에 테스트가 시작되어 이전 버전을 검증하는 일이 없습니다.
+- **실패 리포트는 GitHub Issues 단일 흐름**: `scripts/report-to-github.mjs`가 Playwright JSON에서 실패 TC를 뽑아 라벨·분류·본문을 만들고, 같은 TC의 열린 이슈가 있으면 코멘트로 재실패를 남깁니다. 공개 저장소라 면접관이 로그인 없이 결과를 볼 수 있습니다.
 
 ## 폴더
 
 ```text
 app/       예약 스토어 (React, Vite) · src/server 가 REST API
 tests/     e2e 화면 테스트 · api API 테스트 · pages Page Object · helpers
-scripts/   report-to-jira.mjs 실패 등록 · issue-to-jira.mjs 수동 제보 등록 · serve-pages.mjs 로컬 서버
+scripts/   report-to-github.mjs 실패 등록 · serve-pages.mjs 로컬 서버
 docs/      요구사항과 TC · 설정 가이드 · 결함 리포트
+.github/   workflows(deploy.yml, qa.yml) · ISSUE_TEMPLATE(qa-manual.yml)
 ```
 
-Jira 연동과 증빙 수집 순서는 [설정 가이드](docs/README_SETUP.md)에 있습니다.
+GitHub Issues 연동과 증빙 수집 순서는 [설정 가이드](docs/README_SETUP.md)에 있습니다.
