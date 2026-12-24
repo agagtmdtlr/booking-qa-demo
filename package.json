@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "가상 예약 스토어 QA 자동화 데모 (Playwright · GitHub Actions · Jira Cloud)",
+  "description": "가상 예약 스토어 QA 자동화 데모 (Playwright · GitHub Actions · GitHub Issues)",
   "engines": {
     "node": ">=20.19"
   },

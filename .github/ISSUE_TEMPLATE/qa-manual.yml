@@ -1,0 +1,42 @@
+name: 수동 검증 제보 (QA)
+description: ?qa=1 이슈 제보 패널에서 만든 [QA-MANUAL] 제보를 GitHub Issues로 정리합니다.
+title: "[QA-MANUAL] "
+labels: ["qa-manual"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `?qa=1` 이슈 제보 패널의 **내용 복사** 또는 **GitHub 이슈로 열기**로 만든 본문을 그대로 붙여 넣어 주세요.
+        제목에는 `[QA-MANUAL]`이 붙고, 관리자가 `qa-manual` 라벨로 수동 검증 제보를 모읍니다.
+  - type: textarea
+    id: report
+    attributes:
+      label: 제보 내용
+      description: 심각도, 재현 빈도, 사전조건, 재현 스텝, 기대 결과, 실제 결과, 로그 순서로 채워집니다.
+      value: |
+        ### 심각도
+        Major
+
+        ### 재현 빈도
+        한 번
+
+        ### 사전조건
+        - 앱 버전:
+        - 화면:
+        - 결함 모드:
+        - 로그인:
+        - 브라우저:
+        - 화면 크기:
+
+        ### 재현 스텝
+        1.
+
+        ### 기대 결과
+
+        ### 실제 결과
+
+        ### 로그
+        ```text
+        ```
+    validations:
+      required: true

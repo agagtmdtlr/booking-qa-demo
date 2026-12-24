@@ -3,13 +3,25 @@
 자동화가 결함을 실제로 잡아내는지 보여 주려고 일부러 넣은 결함 3건이다.
 주소에 `?bug=1`, `?bug=2`, `?bug=3`을 붙이면 켜지고, `?bug=`(빈 값)으로 끈다.
 
-| ID | 제목 | 심각도 | 우선순위 | 발견 TC | GitHub Issue | Jira |
+| ID | 제목 | 심각도 | 우선순위 | 영역 | 발견 TC | GitHub Issue |
 | --- | --- | --- | --- | --- | --- | --- |
-| BUG-01 | 정원을 넘겨도 예약이 확정됨 | Critical | P0 | TC-09 (E2E, API) | [#1](https://github.com/agagtmdtlr/booking-qa-demo/issues/1) | [QA-1](https://agagtmdtlr.atlassian.net/browse/QA-1) |
-| BUG-02 | 2명 이상이면 쿠폰 할인이 인원수만큼 중복 계산됨 | Critical | P0 | TC-11 (E2E, API) | [#2](https://github.com/agagtmdtlr/booking-qa-demo/issues/2) | [QA-2](https://agagtmdtlr.atlassian.net/browse/QA-2) |
-| BUG-03 | 검색하면 카테고리 필터가 풀림 | Major | P1 | TC-07 (E2E) | [#3](https://github.com/agagtmdtlr/booking-qa-demo/issues/3) | [QA-3](https://agagtmdtlr.atlassian.net/browse/QA-3) |
+| BUG-01 | 정원을 넘겨도 예약이 확정됨 | Critical (`severity:critical`) | P0 (`priority:P0`) | `area:booking` | TC-09 (E2E, API) | [#1](https://github.com/agagtmdtlr/booking-qa-demo/issues/1) |
+| BUG-02 | 2명 이상이면 쿠폰 할인이 인원수만큼 중복 계산됨 | Critical (`severity:critical`) | P0 (`priority:P0`) | `area:pricing` | TC-11 (E2E, API) | [#2](https://github.com/agagtmdtlr/booking-qa-demo/issues/2) |
+| BUG-03 | 검색하면 카테고리 필터가 풀림 | Major (`severity:major`) | P1 (`priority:P1`) | `area:search` | TC-07 (E2E) | [#3](https://github.com/agagtmdtlr/booking-qa-demo/issues/3) |
 
-Jira는 로그인한 멤버만 볼 수 있어, 같은 내용을 공개 GitHub Issues에도 등록한다.
+세 건 모두 결함 모드 `?bug=1,2,3`에서 GitHub Actions가 자동으로 GitHub Issues에 등록한다.
+이슈 라벨은 `bug`, `qa-auto`, `tc-XX`와 함께 **`severity:*` · `priority:*` · `area:*`**로 분류된다.
+
+## 심각도·우선순위 기준
+
+| 구분 | 묻는 질문 | 값 | 이 데모의 예 |
+| --- | --- | --- | --- |
+| **심각도** (`severity:*`) | 문제가 일어나면 **무엇이 얼마나 상하나** (결과의 손상 범위) | `critical` 매출·데이터 정합성 손상 또는 핵심 흐름 완전 차단 / `major` 주요 기능 오동작 또는 사용자 혼란 유발 / `minor` 경미한 UI·문구·비핵심 문제 | BUG-01 오버부킹 → `severity:critical` · BUG-03 필터 풀림 → `severity:major` · TC-15 favicon 404 → `severity:minor` |
+| **우선순위** (`priority:*`) | **언제까지 고쳐야 하나** (일정·릴리즈 기준) | `P0` 즉시 수정 필요(릴리즈 차단) / `P1` 다음 배포 전 수정 필요 / `P2` 일정 여유 시 개선 | BUG-01·BUG-02 금전·데이터 손상 → `priority:P0` · BUG-03 사용자 혼란 → `priority:P1` |
+| **영역** (`area:*`) | **어디를 고쳐야 하나** | `area:booking` 예약 생성·정원·취소 / `area:pricing` 쿠폰·할인·결제 금액 / `area:search` 검색·필터·정렬 / `area:stability` 콘솔 에러·404·반응형 안정성 | BUG-01 `area:booking` · BUG-02 `area:pricing` · BUG-03 `area:search` |
+
+> 심각도는 "얼마나 나쁜가", 우선순위는 "언제 할 일인가"다. 손상은 크지만 다른 릴리즈에 묶어 고칠 수 있는 결함은 `severity:critical` + `priority:P1`처럼 조합될 수 있다.
+> 분류 규칙과 산정 이유·영향 범위는 `scripts/report-to-github.mjs`의 `TC_META`에 정의되어 있어 자동 리포트 본문에 그대로 들어간다.
 
 공통 환경: Chromium(Playwright), 1280×720, ko-KR, Asia/Seoul. 계정 `demo@example.com` / `demo1234`.
 아래 실제 결과와 오류 로그는 2026-12-23 GitHub Actions 실행에서 가져왔다.
@@ -18,7 +30,8 @@ Jira는 로그인한 멤버만 볼 수 있어, 같은 내용을 공개 GitHub Is
 
 ## BUG-01 정원을 넘겨도 예약이 확정됨
 
-- **심각도 / 우선순위**: Critical / P0. 초과 예약이 확정되어 현장에서 손님을 받을 수 없다.
+- **심각도 / 우선순위 / 영역**: Critical / P0 · `area:booking`. 잔여 정원을 넘는 예약이 확정되어 **오버부킹**이 발생한다. 현장에서 손님을 받을 수 없고 예약·잔여 정원 데이터 정합성이 훼손된다.
+- **영향 범위**: 화면 `app/src/client/pages/DetailPage.tsx`의 정원 초과 검사(경고·버튼 비활성화·마감 슬롯 비활성화)와 API `POST /api/bookings`(`handler.ts`의 `createBooking` 재고 검사)가 **동시에 누락**된다. 예약 생성·잔여 정원·마감 슬롯 전체.
 - **분류**: 경계값, 재고
 
 **재현 절차**
@@ -47,7 +60,8 @@ Received: 201
 
 ## BUG-02 2명 이상이면 쿠폰 할인이 인원수만큼 중복 계산됨
 
-- **심각도 / 우선순위**: Critical / P0. 받아야 할 금액보다 적게 결제된다.
+- **심각도 / 우선순위 / 영역**: Critical / P0 · `area:pricing`. 받아야 할 금액보다 적게 결제되어 직접적인 금전 손실이 발생한다. 정액·정률 할인이 인원수만큼 중복 적용된다.
+- **영향 범위**: 화면과 API가 함께 쓰는 공용 계산 `app/src/shared/pricing.ts`의 `quote()` 오류로, 표시 금액과 응답 금액이 똑같이 틀어져 **화면·API 값을 일치 비교하는 것만으로는 탐지할 수 없다**. 할인·결제 금액·예약 내역 금액 전체. 인원이 1명이면 값이 같아 드러나지 않는다.
 - **분류**: 결제, 할인 계산
 
 **재현 절차**
@@ -80,7 +94,8 @@ Received: "80,000원"
 
 ## BUG-03 검색하면 카테고리 필터가 풀림
 
-- **심각도 / 우선순위**: Major / P1. 고른 조건과 다른 상품이 섞여 나온다.
+- **심각도 / 우선순위 / 영역**: Major / P1 · `area:search`. 예약 자체는 가능하지만 필터와 다른 상품이 섞여 노출된다. 사용자가 조건을 잘못 이해하거나 다른 상품을 예약할 수 있으나 결제·재고 훼손은 없다.
+- **영향 범위**: 목록 화면의 필터·검색 결과 전체. `GET /api/items`의 `q` 처리 시 `category` 조건이 누락된다(`app/src/server/handler.ts`의 `listItems`).
 - **분류**: 필터, 검색 상태
 
 **재현 절차**
@@ -103,3 +118,9 @@ Error: expect(locator).toHaveText(expected) failed
 ![BUG-03: 클래스 필터인데 식당과 뷰티가 함께 나온 화면](images/bug-03.png)
 
 **원인**: `GET /api/items`에 검색어 `q`가 들어오면 `category` 조건을 버린다.
+
+---
+
+## 운영 메모
+
+- 정상 모드에서 발견된 TC-15(`favicon.svg` 요청 실패)는 화면 이동 중 브라우저가 취소한 요청(`net::ERR_ABORTED`)을 테스트가 실패로 세던 **오탐**이었다. `bae7afe`에서 수정한 뒤 정상 모드 재검증에서 통과해 [#4](https://github.com/agagtmdtlr/booking-qa-demo/issues/4)는 종료(closed)했다. 오탐은 `severity:minor` · `priority:P2` · `area:stability`로 분류한다.
