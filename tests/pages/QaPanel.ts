@@ -7,6 +7,9 @@ export class QaPanel {
   readonly dialog: Locator;
   readonly steps: Locator;
   readonly preconditions: Locator;
+  readonly severity: Locator;
+  readonly priority: Locator;
+  readonly area: Locator;
   readonly log: Locator;
   readonly submit: Locator;
   readonly message: Locator;
@@ -18,6 +21,9 @@ export class QaPanel {
     this.dialog = page.getByRole('dialog', { name: '이슈 제보' });
     this.steps = this.dialog.getByLabel('재현 스텝');
     this.preconditions = this.dialog.getByLabel('사전조건');
+    this.severity = this.dialog.getByLabel('심각도');
+    this.priority = this.dialog.getByLabel('우선순위');
+    this.area = this.dialog.getByLabel('영역');
     this.log = this.dialog.getByTestId('qa-log');
     this.submit = this.dialog.getByRole('link', { name: 'GitHub 이슈로 열기' });
     this.message = this.dialog.getByRole('status');

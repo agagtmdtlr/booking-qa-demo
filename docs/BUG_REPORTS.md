@@ -16,7 +16,7 @@
 
 | 구분 | 묻는 질문 | 값 | 이 데모의 예 |
 | --- | --- | --- | --- |
-| **심각도** (`severity:*`) | 문제가 일어나면 **무엇이 얼마나 상하나** (결과의 손상 범위) | `critical` 매출·데이터 정합성 손상 또는 핵심 흐름 완전 차단 / `major` 주요 기능 오동작 또는 사용자 혼란 유발 / `minor` 경미한 UI·문구·비핵심 문제 | BUG-01 오버부킹 → `severity:critical` · BUG-03 필터 풀림 → `severity:major` · TC-15 favicon 404 → `severity:minor` |
+| **심각도** (`severity:*`) | 문제가 일어나면 **무엇이 얼마나 상하나** (결과의 손상 범위) | `critical` 매출·데이터 정합성 손상 또는 핵심 흐름 완전 차단 / `major` 주요 기능 오동작 또는 사용자 혼란 유발 / `minor` 경미한 UI·문구·비핵심 문제 | BUG-01 오버부킹 → `severity:critical` · BUG-03 필터 풀림 → `severity:major` · TC-15 favicon 요청 실패(오탐) → `severity:minor` |
 | **우선순위** (`priority:*`) | **언제까지 고쳐야 하나** (일정·릴리즈 기준) | `P0` 즉시 수정 필요(릴리즈 차단) / `P1` 다음 배포 전 수정 필요 / `P2` 일정 여유 시 개선 | BUG-01·BUG-02 금전·데이터 손상 → `priority:P0` · BUG-03 사용자 혼란 → `priority:P1` |
 | **영역** (`area:*`) | **어디를 고쳐야 하나** | `area:booking` 예약 생성·정원·취소 / `area:pricing` 쿠폰·할인·결제 금액 / `area:search` 검색·필터·정렬 / `area:stability` 콘솔 에러·404·반응형 안정성 | BUG-01 `area:booking` · BUG-02 `area:pricing` · BUG-03 `area:search` |
 

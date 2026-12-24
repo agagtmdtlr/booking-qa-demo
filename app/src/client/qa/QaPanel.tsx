@@ -4,7 +4,7 @@ import { APP_VERSION } from '../../shared/version.ts';
 import { bugMode } from '../bugMode.ts';
 import { getSession } from '../session.ts';
 import { clearLog, readLog, recordNavigation } from './recorder.ts';
-import { FREQUENCIES, SEVERITIES, issueUrl, logLines, stepsFrom, toMarkdown, type Report } from './report.ts';
+import { AREAS, FREQUENCIES, PRIORITIES, SEVERITIES, issueUrl, logLines, stepsFrom, toMarkdown, type Report } from './report.ts';
 
 function currentPreconditions(): string {
   const { booking } = readLog();
@@ -23,7 +23,10 @@ function currentPreconditions(): string {
     .join('\n');
 }
 
-const blank: Report = { title: '', severity: 'Major', frequency: '한 번', preconditions: '', steps: '', expected: '', actual: '' };
+/** 지금 보고 있는 화면으로 영역을 짐작한다. 제보하는 사람이 바꿀 수 있다. */
+const areaFor = (pathname: string): Report['area'] => (pathname === '/' ? 'search' : 'booking');
+
+const blank: Report = { title: '', severity: 'Major', priority: 'P1', area: 'booking', frequency: '한 번', preconditions: '', steps: '', expected: '', actual: '' };
 
 /** 수동 검증 중에 찾은 이슈를 스텝·로그·버전과 함께 제보하는 패널. ?qa=1 에서만 그린다. */
 export function QaPanel() {
@@ -36,7 +39,12 @@ export function QaPanel() {
 
   const show = () => {
     // 직접 쓴 제목과 결과는 두고, 자동 기록만 지금 시점으로 새로 채운다.
-    setReport((prev) => ({ ...prev, preconditions: currentPreconditions(), steps: stepsFrom(readLog().events) }));
+    setReport((prev) => ({
+      ...prev,
+      area: prev.title || prev.actual ? prev.area : areaFor(pathname),
+      preconditions: currentPreconditions(),
+      steps: stepsFrom(readLog().events),
+    }));
     setMessage('');
     setOpen(true);
   };
@@ -87,6 +95,18 @@ export function QaPanel() {
           </select>
         </label>
         <label>
+          우선순위
+          <select value={report.priority} onChange={set('priority')}>
+            {Object.entries(PRIORITIES).map(([key, text]) => <option key={key} value={key}>{key} · {text}</option>)}
+          </select>
+        </label>
+        <label>
+          영역
+          <select value={report.area} onChange={set('area')}>
+            {Object.entries(AREAS).map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+          </select>
+        </label>
+        <label>
           재현 빈도
           <select value={report.frequency} onChange={set('frequency')}>
             {FREQUENCIES.map((frequency) => <option key={frequency}>{frequency}</option>)}
@@ -124,14 +144,14 @@ export function QaPanel() {
           type="button"
           onClick={() => {
             clearLog();
-            setReport({ ...blank, preconditions: currentPreconditions(), steps: stepsFrom(readLog().events) });
+            setReport({ ...blank, area: areaFor(pathname), preconditions: currentPreconditions(), steps: stepsFrom(readLog().events) });
             setMessage('기록을 지웠어요. 지금부터 다시 기록해요.');
           }}
         >
           기록 새로 시작
         </button>
       </div>
-      <p className="hint">GitHub Issues로 바로 열리며, 저장소에서 <code>qa-manual</code> 라벨과 템플릿으로 관리해요. 스크린샷과 로그 파일은 GitHub 작성 화면에 끌어다 넣어 주세요.</p>
+      <p className="hint">이슈를 올리면 심각도·우선순위·영역이 라벨로 붙어요. 스크린샷과 로그 파일은 GitHub 작성 화면에 끌어다 넣어 주세요.</p>
     </aside>
   );
 }

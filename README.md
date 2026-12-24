@@ -30,7 +30,7 @@ flowchart LR
   E -- 실패 --> F
   F --> G[GitHub Issues<br/>bug · qa-auto · tc-XX<br/>severity:* · priority:* · area:*]
   G -- 같은 TC가 다시 실패 --> H[열린 이슈에 재실패 코멘트]
-  I[수동 검증<br/>?qa=1 이슈 제보 패널] --> J[내용이 채워진 GitHub 이슈<br/>[QA-MANUAL] · qa-manual]
+  I[수동 검증<br/>?qa=1 이슈 제보 패널] --> J["내용이 채워진 GitHub 이슈<br/>QA-MANUAL"] --> K["라벨 자동 분류<br/>severity · priority · area"]
 ```
 
 ## 추적성 표
@@ -65,7 +65,7 @@ TC 18건은 테스트 23개로 구현했습니다. 화면과 API를 따로 확�
 
 | 구분 | 묻는 질문 | 값 | 이 데모의 예 |
 | --- | --- | --- | --- |
-| **심각도** (`severity:*`) | 문제가 일어나면 무엇이 얼마나 상하나 | `critical` 매출·데이터 정합성 손상 또는 핵심 흐름 완전 차단 / `major` 주요 기능 오동작 또는 사용자 혼란 유발 / `minor` 경미한 UI·문구·비핵심 문제 | BUG-01 오버부킹 `severity:critical` · BUG-03 필터 풀림 `severity:major` · TC-15 favicon 404 `severity:minor` |
+| **심각도** (`severity:*`) | 문제가 일어나면 무엇이 얼마나 상하나 | `critical` 매출·데이터 정합성 손상 또는 핵심 흐름 완전 차단 / `major` 주요 기능 오동작 또는 사용자 혼란 유발 / `minor` 경미한 UI·문구·비핵심 문제 | BUG-01 오버부킹 `severity:critical` · BUG-03 필터 풀림 `severity:major` · TC-15 favicon 요청 실패(오탐) `severity:minor` |
 | **우선순위** (`priority:*`) | 언제까지 고쳐야 하나 | `P0` 즉시 수정 필요(릴리즈 차단) / `P1` 다음 배포 전 수정 필요 / `P2` 일정 여유 시 개선 | BUG-01·BUG-02 금전·데이터 손상 `priority:P0` · BUG-03 사용자 혼란 `priority:P1` |
 | **영역** (`area:*`) | 어디를 고쳐야 하나 | `area:booking` 예약 생성·정원·취소 / `area:pricing` 쿠폰·할인·결제 금액 / `area:search` 검색·필터·정렬 / `area:stability` 콘솔 에러·404·반응형 안정성 | BUG-01 `area:booking` · BUG-02 `area:pricing` · BUG-03 `area:search` |
 
@@ -85,12 +85,12 @@ TC 18건은 테스트 23개로 구현했습니다. 화면과 API를 따로 확�
 | 항목 | 채우는 방법 | 내용 |
 | --- | --- | --- |
 | 제목, 기대 결과, 실제 결과 | 직접 | 제목에는 `[QA-MANUAL]`이 붙습니다 |
-| 심각도, 재현 빈도 | 선택 | Critical·Major·Minor, 항상·가끔·한 번 |
+| 심각도, 우선순위, 영역, 재현 빈도 | 선택 | Critical·Major·Minor, P0·P1·P2, 예약·금액·검색·안정성, 항상·가끔·한 번 |
 | 사전조건 | 자동 | 앱 버전(커밋, 빌드 시각), 화면 주소, 결함 모드, 로그인, 예약 전 잔여 정원, 브라우저, 화면 크기 |
 | 재현 스텝 | 자동, 수정 가능 | 클릭, 입력, 화면 이동 순서 |
 | 로그 | 자동 | API 요청과 응답, 콘솔 오류 |
 
-**GitHub 이슈로 열기**를 누르면 내용이 채워진 GitHub 이슈 작성 화면이 열립니다. 이슈는 GitHub Issues로 바로 생성되며, 저장소에서 `qa-manual` 라벨과 템플릿(`.github/ISSUE_TEMPLATE/qa-manual.yml`)으로 관리합니다.
+**GitHub 이슈로 열기**를 누르면 내용이 채워진 GitHub 이슈 작성 화면이 열립니다. 이슈를 올리면 `manual-issue.yml`이 본문을 읽어 `qa-manual`과 심각도·우선순위·영역 라벨을 붙이므로, 자동 등록 이슈와 같은 기준으로 모아 볼 수 있습니다.
 
 - 비밀번호, 이메일, 로그인 토큰은 기록하지 않습니다.
 - 기록은 이 탭에만 있고, 이슈를 올리기 전에는 어디로도 보내지 않습니다.
@@ -143,9 +143,9 @@ GitHub에서는 **Actions > QA E2E (Playwright → GitHub Issues) > Run workflow
 ```text
 app/       예약 스토어 (React, Vite) · src/server 가 REST API
 tests/     e2e 화면 테스트 · api API 테스트 · pages Page Object · helpers
-scripts/   report-to-github.mjs 실패 등록 · serve-pages.mjs 로컬 서버
+scripts/   report-to-github.mjs 실패 등록 · label-manual-issue.mjs 제보 라벨 · serve-pages.mjs 로컬 서버
 docs/      요구사항과 TC · 설정 가이드 · 결함 리포트
-.github/   workflows(deploy.yml, qa.yml) · ISSUE_TEMPLATE(qa-manual.yml)
+.github/   workflows(deploy.yml, qa.yml, manual-issue.yml) · ISSUE_TEMPLATE(qa-manual.yml)
 ```
 
 GitHub Issues 연동과 증빙 수집 순서는 [설정 가이드](docs/README_SETUP.md)에 있습니다.

@@ -1,17 +1,13 @@
 # =============================================================================
-# qa.yml — 가상 예약 스토어 QA 데모: GitHub Pages(원격 대상) → Playwright → Jira Cloud
+# qa.yml — 가상 예약 스토어 QA 데모: GitHub Pages(원격 대상) → Playwright → GitHub Issues
 #
-# 필요한 Repository Secrets (Settings > Secrets and variables > Actions):
-#   JIRA_BASE_URL      예) https://your-site.atlassian.net
-#   JIRA_EMAIL         Atlassian 로그인 이메일
-#   JIRA_API_TOKEN     https://id.atlassian.com/manage-profile/security/api-tokens 에서 발급
-#   JIRA_PROJECT_KEY   예) QA
-#   * GITHUB_TOKEN 은 GitHub Actions가 자동 제공 — 별도 등록 불필요
+# 필요한 Repository Secrets: 없음
+#   GITHUB_TOKEN 은 GitHub Actions가 자동 제공한다. 이 워크플로우는 issues: write 권한으로
+#   실패 리포트를 저장소의 GitHub Issues에 등록한다.
 #
 # 선택 Repository Variable (Settings > Secrets and variables > Actions > Variables):
 #   QA_BASE_URL        배포 후 자동 실행 시 사용할 기본 대상 URL
 #                      (없으면 아래 workflow_dispatch 기본값을 사용)
-#   JIRA_ISSUE_TYPE    결함용 작업 유형 이름 (기본 Bug)
 #
 # 동작:
 #   - workflow_dispatch: base_url / bug_mode 를 지정해 수동 실행 (정상 모드·결함 모드 증빙용)
@@ -20,10 +16,11 @@
 #   - pull_request: 아직 배포되지 않은 변경이므로 러너 안에서 빌드해 검증 (local 과 같음)
 #   - 테스트 실패 시(if: failure()):
 #       1) 아티팩트 업로드 (playwright-report, test-results)
-#       2) node scripts/report-to-jira.mjs → Jira Cloud 이슈 생성/코멘트 + 스크린샷 첨부
-#                                          → 공개 GitHub Issues 미러링
+#       2) node scripts/report-to-github.mjs → GitHub Issues 생성/코멘트
+#          - 라벨: bug, qa-auto, tc-XX, severity:*, priority:*, area:* (저장소에 없으면 자동 생성)
+#          - 열린 같은 TC 이슈가 있으면 새 이슈 대신 코멘트로 재실패 기록
 # =============================================================================
-name: QA E2E (Playwright → Jira)
+name: QA E2E (Playwright → GitHub Issues)
 
 on:
   workflow_dispatch:
@@ -38,13 +35,8 @@ on:
         required: false
         type: string
         default: ''
-      report_to_jira:
-        description: '실패 시 Jira Cloud 자동 등록'
-        required: false
-        type: boolean
-        default: true
-      mirror_to_github:
-        description: '실패 리포트를 공개 GitHub Issues 에도 등록'
+      report_to_github:
+        description: '실패 시 GitHub Issues 자동 등록'
         required: false
         type: boolean
         default: true
@@ -63,7 +55,7 @@ on:
       - 'package-lock.json'
       - '*.config.ts'
 
-# 공개 GitHub Issues 미러링을 위해 issues: write 필요 (GITHUB_TOKEN 권한)
+# 실패 리포트를 GitHub Issues에 등록하기 위해 issues: write 필요 (GITHUB_TOKEN 권한)
 permissions:
   contents: read
   issues: write
@@ -76,7 +68,7 @@ concurrency:
 
 jobs:
   e2e:
-    name: Playwright 원격 E2E + Jira 실패 리포트
+    name: Playwright 원격 E2E + GitHub Issues 실패 리포트
     # 배포가 건너뛰어졌거나 실패했으면 검증할 대상이 없다.
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
@@ -204,30 +196,24 @@ jobs:
           retention-days: 14
 
       # ---------------------------------------------------------------------
-      # 실패 시: Jira Cloud 자동 등록 + 공개 GitHub Issues 미러링
-      #   - Jira: 라벨(qa-auto, tc-XX) + JQL 중복 방지 (열린 이슈 있으면 코멘트)
-      #   - GitHub Issues: 면접관이 로그인 없이 볼 수 있는 공개 증빙
-      #   - Secrets 가 비어 있으면 스크립트가 안내 문구를 남기고 건너뛴다.
+      # 실패 시: GitHub Issues 자동 등록
+      #   - 라벨: bug, qa-auto, tc-XX, severity:*, priority:*, area:* (TC_META 기준)
+      #   - 공개 이슈라 면접관이 로그인 없이 볼 수 있는 증빙이 된다.
+      #   - 같은 TC의 열린 이슈가 있으면 새 이슈 없이 코멘트만 추가한다.
       # ---------------------------------------------------------------------
-      - name: 실패 리포트 → Jira Cloud · GitHub Issues
+      - name: 실패 리포트 → GitHub Issues
         if: failure()
         env:
           REPORT_FILE: test-results/results.json
+          REPORT_TO_GITHUB: ${{ github.event_name != 'workflow_dispatch' || inputs.report_to_github }}
           BASE_URL: ${{ steps.target.outputs.base_url }}
           TARGET_URL: ${{ steps.target.outputs.target_url }}
           BUG_MODE: ${{ steps.target.outputs.bug_mode }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          REPORT_TO_JIRA: ${{ github.event_name != 'workflow_dispatch' || inputs.report_to_jira }}
-          MIRROR_TO_GITHUB: ${{ github.event_name != 'workflow_dispatch' || inputs.mirror_to_github }}
-          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
-          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
-          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-          JIRA_PROJECT_KEY: ${{ secrets.JIRA_PROJECT_KEY }}
-          JIRA_ISSUE_TYPE: ${{ vars.JIRA_ISSUE_TYPE || 'Bug' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ ! -f scripts/report-to-jira.mjs ]; then
-            echo "::error::scripts/report-to-jira.mjs 파일이 없습니다. report-to-jira.mjs 를 저장소의 scripts/ 폴더에 두세요."
+          if [ ! -f scripts/report-to-github.mjs ]; then
+            echo "::error::scripts/report-to-github.mjs 파일이 없습니다."
             exit 1
           fi
-          node scripts/report-to-jira.mjs
+          node scripts/report-to-github.mjs

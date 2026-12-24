@@ -59,6 +59,8 @@
 | `docs/SPEC_AND_TC.md` | 요구사항·의도적 결함 3종·TC 18건 표 |
 | `.github/workflows/deploy.yml` | GitHub Pages 배포. 배포가 끝나면 `qa.yml`이 이어서 실행된다 |
 | `.github/workflows/qa.yml` | Playwright 원격 검증 + 실패 시 GitHub Issues 등록 |
+| `.github/workflows/manual-issue.yml` | 수동 제보(`[QA-MANUAL]`) 이슈에 라벨 붙이기 |
+| `scripts/label-manual-issue.mjs` | 제보 본문의 심각도·우선순위·영역을 라벨로 바꾸는 스크립트 |
 | `scripts/report-to-github.mjs` | Playwright 실패 → GitHub Issues 생성·코멘트·라벨 분류 스크립트 |
 | `docs/README_SETUP.md` | 이 문서 |
 | `docs/BUG_REPORTS.md` | BUG-01~03 결함 리포트 (심각도·우선순위·영향 범위·로그) |
@@ -133,7 +135,7 @@
 | `area:pricing` | `#5319e7` | 쿠폰·할인·결제 금액 | `TC_META` |
 | `area:search` | `#006b75` | 검색·필터·정렬 | `TC_META` |
 | `area:stability` | `#c2e0c6` | 콘솔 에러·404·반응형 안정성 | `TC_META` |
-| `qa-manual` | `#d4c5f9` | `?qa=1` 이슈 제보 패널로 제보된 수동 검증 이슈 | 수동 제보 템플릿 |
+| `qa-manual` | `#d4c5f9` | `?qa=1` 이슈 제보 패널로 제보된 수동 검증 이슈 | `manual-issue.yml` |
 
 - 라벨이 없으면 `report-to-github.mjs`가 이슈를 만들기 전에 자동으로 생성합니다. 미리 만들어 두려면 `gh label create <name> --color <hex> --description "<설명>" --force`로 같은 이름·색·설명을 등록하면 됩니다.
 - **심각도(severity)** 는 "결과가 얼마나 상하는가", **우선순위(priority)** 는 "언제까지 고치는가", **영역(area)** 은 "어디를 고치는가"입니다. 기준과 BUG-01~03 예시는 README의 "이슈 분류·우선순위 기준"과 [BUG_REPORTS.md](BUG_REPORTS.md)에 있습니다.
@@ -195,7 +197,7 @@
 1. `https://agagtmdtlr.github.io/booking-qa-demo/?qa=1` 로 접속합니다.
 2. 테스트하다 찾은 문제를 **이슈 제보** 패널에 적으면 사전조건·재현 스텝·API 로그가 자동으로 채워집니다.
 3. **GitHub 이슈로 열기** → GitHub 이슈 작성 화면이 열립니다(`[QA-MANUAL]` 제목, 본문 자동 채움).
-4. 저장소 관리자는 `qa-manual` 라벨과 `.github/ISSUE_TEMPLATE/qa-manual.yml` 템플릿으로 수동 제보를 정리합니다.
+4. 이슈를 올리면 **수동 제보 → 라벨** 워크플로우가 `bug`, `qa-manual`과 고른 심각도·우선순위·영역 라벨을 붙입니다. 패널 없이 쓸 때는 `.github/ISSUE_TEMPLATE/qa-manual.yml` 템플릿을 사용합니다.
 5. 비밀번호·이메일·로그인 토큰은 기록하지 않으므로, 스크린샷·로그 파일은 GitHub 작성 화면에 직접 끌어다 넣습니다.
 
 ### 5-4. 포트폴리오 증빙으로 남길 것
@@ -278,7 +280,7 @@ node scripts/report-to-github.mjs
 - [ ] 같은 모드 재실행 → 새 이슈 없이 코멘트만 추가되는지 확인 (중복 방지 증빙)
 - [ ] 공개 GitHub Issues 3건 확인 + 시크릿 창에서 로그인 없이 열리는지 확인
 - [ ] 이슈/로그에 민감 정보(토큰·이메일·개인 경로) 없는지 점검
-- [ ] `?qa=1` 패널로 수동 제보 이슈 1건 생성 → `qa-manual` 라벨·템플릿 확인
+- [ ] `?qa=1` 패널로 수동 제보 이슈 1건 생성 → `qa-manual`, `severity:*`, `priority:*`, `area:*` 라벨 확인
 
 ### 포트폴리오 반영
 - [ ] GitHub Issues 이슈 상세(라벨·분류·본문·코멘트) 캡처

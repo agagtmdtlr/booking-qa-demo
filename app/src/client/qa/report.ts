@@ -9,11 +9,27 @@ export interface QaEvent {
 
 export const SEVERITIES = ['Critical', 'Major', 'Minor'] as const;
 
+export const PRIORITIES = {
+  P0: '즉시 수정 필요',
+  P1: '다음 배포 전 수정 필요',
+  P2: '일정 여유 시 개선',
+} as const;
+
+/** GitHub 라벨 area:* 과 같은 이름을 쓴다. */
+export const AREAS = {
+  booking: '예약 생성·정원·취소',
+  pricing: '쿠폰·할인·결제 금액',
+  search: '검색·필터·정렬',
+  stability: '콘솔 에러·404·반응형',
+} as const;
+
 export const FREQUENCIES = ['항상', '가끔', '한 번'] as const;
 
 export interface Report {
   title: string;
   severity: (typeof SEVERITIES)[number];
+  priority: keyof typeof PRIORITIES;
+  area: keyof typeof AREAS;
   frequency: (typeof FREQUENCIES)[number];
   preconditions: string;
   steps: string;
@@ -51,6 +67,8 @@ const orDash = (text: string) => text.trim() || '-';
 export function toMarkdown(report: Report, logs: string[], note = ''): string {
   return [
     `### 심각도\n${report.severity}`,
+    `### 우선순위\n${report.priority} (${PRIORITIES[report.priority]})`,
+    `### 영역\n${report.area} (${AREAS[report.area]})`,
     `### 재현 빈도\n${report.frequency}`,
     `### 사전조건\n${orDash(report.preconditions)}`,
     `### 재현 스텝\n${orDash(report.steps)}`,
