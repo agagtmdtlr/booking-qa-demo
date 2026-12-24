@@ -1,6 +1,7 @@
 import { BUG_HEADER } from '../shared/bugs.ts';
 import type { ApiErrorBody, Booking, Item, ItemDetail, User } from '../shared/types.ts';
 import { bugMode } from './bugMode.ts';
+import { recordApi, recordBookingAttempt } from './qa/recorder.ts';
 import { clearSession, getSession } from './session.ts';
 
 const BASE = import.meta.env.BASE_URL;
@@ -43,13 +44,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   if (bugMode) headers[BUG_HEADER] = bugMode;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
+  const started = performance.now();
   const res = await fetch(`${BASE}api${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (res.status === 204) return undefined as T;
-  const data: unknown = await res.json().catch(() => null);
+  const data: unknown = res.status === 204 ? undefined : await res.json().catch(() => null);
+  recordApi({ method, path, status: res.status, ms: performance.now() - started, request: body, response: data });
   if (!res.ok) {
     const error = (data as ApiErrorBody | null)?.error;
     if (res.status === 401 && session) clearSession();
@@ -71,7 +73,10 @@ export const api = {
   logout: () => request<void>('POST', '/auth/logout'),
   items: (query: URLSearchParams) => request<{ items: Item[]; total: number }>('GET', `/items?${query}`),
   item: (id: string) => request<ItemDetail>('GET', `/items/${encodeURIComponent(id)}`),
-  book: (booking: NewBooking) => request<Booking>('POST', '/bookings', booking),
+  book: (booking: NewBooking) => {
+    recordBookingAttempt(booking.slotId, booking.party);
+    return request<Booking>('POST', '/bookings', booking);
+  },
   bookings: () => request<{ bookings: Booking[] }>('GET', '/bookings'),
   cancel: (id: number) => request<Booking>('DELETE', `/bookings/${id}`),
 };
