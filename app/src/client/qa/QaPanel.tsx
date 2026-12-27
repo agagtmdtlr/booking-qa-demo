@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { APP_VERSION } from '../../shared/version.ts';
-import { bugMode } from '../bugMode.ts';
 import { getSession } from '../session.ts';
 import { clearLog, readLog, recordNavigation } from './recorder.ts';
 import { AREAS, FREQUENCIES, PRIORITIES, SEVERITIES, issueUrl, logLines, stepsFrom, toMarkdown, type Report } from './report.ts';
@@ -12,7 +11,6 @@ function currentPreconditions(): string {
   return [
     `앱 버전: ${APP_VERSION}`,
     `화면: ${window.location.href}`,
-    `결함 모드: ${bugMode || '없음 (정상 모드)'}`,
     `로그인: ${user ? `${user.name} (체험 계정)` : '안 함'}`,
     booking && `예약 조건: ${booking}`,
     `브라우저: ${navigator.userAgent}`,

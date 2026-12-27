@@ -1,8 +1,7 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { BUG_INFO } from '../shared/bugs.ts';
+import { RELEASE } from '../shared/release.ts';
 import { APP_VERSION } from '../shared/version.ts';
 import { api } from './api.ts';
-import { bugMode, bugs } from './bugMode.ts';
 import { QaPanel } from './qa/QaPanel.tsx';
 import { qaMode } from './qa/mode.ts';
 import { clearSession, useSession } from './session.ts';
@@ -11,12 +10,14 @@ import { DetailPage } from './pages/DetailPage.tsx';
 import { ListPage } from './pages/ListPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 
+declare const __SITE__: string;
+
 const HOME = import.meta.env.BASE_URL;
 
 export function App() {
   return (
     <>
-      <BugBanner />
+      <DemoBar />
       <Header />
       <main className="page">
         <Routes>
@@ -73,15 +74,11 @@ function Header() {
   );
 }
 
-function BugBanner() {
-  if (!bugMode) return null;
+function DemoBar() {
   return (
-    <aside className="bug-banner" aria-label="결함 모드">
-      <p>
-        <strong>결함 모드</strong>{' '}
-        {[...bugs].map((id) => `${BUG_INFO[id].code} ${BUG_INFO[id].title} (${BUG_INFO[id].tc})`).join(' · ')}
-      </p>
-      <a href={`${HOME}?bug=`}>정상 모드로 돌아가기</a>
+    <aside className="demo-bar" aria-label="데모 안내">
+      <p><strong>검증용 가상 서비스 v{RELEASE}</strong> {RELEASE === '1.0' ? '결함이 숨어 있는 버전' : '결함을 고친 버전'}</p>
+      <a href={__SITE__}>검증 과정과 결과 보기</a>
     </aside>
   );
 }
@@ -90,13 +87,6 @@ function Footer() {
   return (
     <footer className="footer">
       <p>QA 자동화 시연용 가상 스토어예요. 실제 예약과 결제는 이루어지지 않고, 데이터는 이 브라우저에만 저장돼요.</p>
-      <p>
-        결함 모드 체험:{' '}
-        {Object.entries(BUG_INFO).map(([id, info]) => (
-          <a key={id} href={`${HOME}?bug=${id}`} title={info.title}>{info.code}</a>
-        ))}
-        <a href={`${HOME}?bug=1,2,3`}>전체</a>
-      </p>
       <p>
         수동 검증:{' '}
         <a href={`${HOME}?qa=${qaMode ? '' : '1'}`}>{qaMode ? '이슈 제보 패널 끄기' : '이슈 제보 패널 켜기'}</a>

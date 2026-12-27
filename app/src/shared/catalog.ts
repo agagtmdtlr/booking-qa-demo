@@ -6,7 +6,7 @@ export const REGIONS: Region[] = ['서울', '부산', '제주', '강릉'];
 
 export const ITEMS: Item[] = [
   { id: 1, name: '제주 돌담 도자기 클래스', category: '클래스', region: '제주', price: 45000, popularity: 982, summary: '물레를 돌려 나만의 그릇을 빚는 90분 수업이에요. 완성품은 구워서 보내 드려요.' },
-  { id: 2, name: '서울 한옥 다도 클래스', category: '클래스', region: '서울', price: 38000, popularity: 764, summary: '조용한 한옥에서 계절 차 세 가지를 우려 보는 시간이에요.' },
+  { id: 2, name: '서울 한옥 다도 클래스', category: '클래스', region: '서울', price: 38000, popularity: 764, summary: '조용한 한옥에서 계절 차 세 가지를 우려 보는 시간이에요.', needsApproval: true },
   { id: 3, name: '강릉 바다 서핑 클래스', category: '클래스', region: '강릉', price: 69000, popularity: 655, summary: '처음 타는 분을 위한 기초 수업이에요. 보드와 슈트를 모두 빌려 드려요.' },
   { id: 4, name: '제주 바당 해산물 식당', category: '식당', region: '제주', price: 52000, popularity: 1204, summary: '그날 잡은 해산물로 차리는 저녁 코스예요.' },
   { id: 5, name: '서울 골목 파스타 식당', category: '식당', region: '서울', price: 27000, popularity: 1120, summary: '생면을 직접 뽑는 여덟 자리 작은 식당이에요.' },
@@ -36,7 +36,7 @@ function seededReserved(itemId: number, dayIndex: number, date: string, timeInde
   return (itemId * 5 + Number(date.slice(8)) * 3 + timeIndex * 2) % 3;
 }
 
-/** reservedOf: 이 데모에서 들어온 확정 예약 인원 합계. 결함 모드에서는 결과가 음수일 수 있다. */
+/** reservedOf: 이 데모에서 들어온 예약(확인중 포함) 인원 합계. 정원 확인이 빠진 버전에서는 결과가 음수일 수 있다. */
 export function buildSlots(itemId: number, today: string, reservedOf: (slotId: string) => number): Slot[] {
   const slots: Slot[] = [];
   for (let day = 1; day <= BOOKING_WINDOW_DAYS; day += 1) {

@@ -1,5 +1,5 @@
-import type { Bugs } from './bugs.ts';
 import { daysBetween } from './date.ts';
+import { PLANTED } from './release.ts';
 
 export interface Coupon {
   code: string;
@@ -42,7 +42,7 @@ function checkCoupon(coupon: Coupon | undefined, subtotal: number, today: string
 }
 
 /** 총액 = (단가 × 인원) - 할인액. 쿠폰은 인원과 관계없이 예약 1건에 한 번만 적용한다. */
-export function quote(unitPrice: number, party: number, couponCode: string | null, today: string, bugs: Bugs): Quote {
+export function quote(unitPrice: number, party: number, couponCode: string | null, today: string): Quote {
   const subtotal = unitPrice * Math.max(party, 0);
   const none = { subtotal, discount: 0, total: subtotal, coupon: null };
   if (!couponCode) return { ...none, couponError: null };
@@ -52,8 +52,7 @@ export function quote(unitPrice: number, party: number, couponCode: string | nul
   if (couponError || !coupon) return { ...none, couponError };
 
   let discount = coupon.kind === 'fixed' ? coupon.value : Math.floor((subtotal * coupon.value) / 100);
-  // BUG-02: 예약 1건에 한 번이어야 할 할인을 인원수만큼 곱한다.
-  if (bugs.has(2)) discount *= party;
+  if (PLANTED) discount *= party;
   discount = Math.min(discount, subtotal);
   return { subtotal, discount, total: subtotal - discount, coupon, couponError: null };
 }

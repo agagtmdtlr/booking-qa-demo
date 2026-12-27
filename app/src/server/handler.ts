@@ -1,10 +1,10 @@
-import type { Bugs } from '../shared/bugs.ts';
 import { ITEMS, MAX_PARTY, buildSlots } from '../shared/catalog.ts';
 import { kstToday } from '../shared/date.ts';
 import { quote, refundFor } from '../shared/pricing.ts';
+import { PLANTED } from '../shared/release.ts';
 import type { Booking, Item, ItemDetail, User } from '../shared/types.ts';
 
-/** 저장소에 그대로 들어가는 데이터. 잔여 정원은 확정 예약에서 계산하므로 따로 저장하지 않는다. */
+/** 저장소에 그대로 들어가는 데이터. 잔여 정원은 취소되지 않은 예약에서 계산하므로 따로 저장하지 않는다. */
 export interface Db {
   nextBookingId: number;
   sessions: Record<string, number>;
@@ -18,7 +18,6 @@ export interface ApiRequest {
   query: URLSearchParams;
   token: string | null;
   body: unknown;
-  bugs: Bugs;
 }
 
 export interface ApiResult {
@@ -51,7 +50,7 @@ function publicBooking({ userId: _userId, ...booking }: Db['bookings'][number]):
 
 function detailOf(item: Item, db: Db, today: string): ItemDetail {
   const reservedOf = (slotId: string) =>
-    db.bookings.filter((b) => b.slotId === slotId && b.status === 'confirmed').reduce((sum, b) => sum + b.party, 0);
+    db.bookings.filter((b) => b.slotId === slotId && b.status !== 'cancelled').reduce((sum, b) => sum + b.party, 0);
   return { ...item, slots: buildSlots(item.id, today, reservedOf) };
 }
 
@@ -107,12 +106,11 @@ function login(req: ApiRequest, db: Db): ApiResult {
   return { status: 200, body: { token, user }, changed: true };
 }
 
-function listItems({ query, bugs }: ApiRequest): ApiResult {
+function listItems({ query }: ApiRequest): ApiResult {
   const q = (query.get('q') ?? '').trim().toLowerCase();
   let category = query.get('category') ?? '';
   const region = query.get('region') ?? '';
-  // BUG-03: 검색어가 들어오면 카테고리 조건을 잃어버린다.
-  if (bugs.has(3) && q) category = '';
+  if (PLANTED && q) category = '';
 
   const items = ITEMS.filter(
     (item) =>
@@ -146,15 +144,14 @@ function createBooking(req: ApiRequest, db: Db, userId: number, now: Date, today
   }
   const slot = detailOf(item, db, today).slots.find((s) => s.id === slotId);
   if (!slot) return fail(404, 'SLOT_NOT_FOUND', '예약할 수 없는 시간이에요.');
-  if (db.bookings.some((b) => b.userId === userId && b.slotId === slot.id && b.status === 'confirmed')) {
+  if (db.bookings.some((b) => b.userId === userId && b.slotId === slot.id && b.status !== 'cancelled')) {
     return fail(409, 'DUPLICATE_BOOKING', '같은 시간에 이미 예약이 있어요.');
   }
-  // BUG-01: 잔여 정원 확인을 건너뛰어 마감 슬롯도, 정원을 넘는 인원도 확정된다.
-  if (!req.bugs.has(1) && party > slot.remaining) {
+  if (!PLANTED && party > slot.remaining) {
     return fail(409, 'CAPACITY_EXCEEDED', slot.remaining > 0 ? `잔여 정원은 ${slot.remaining}명이에요.` : '마감된 시간이에요.');
   }
 
-  const price = quote(item.price, party, couponCode, today, req.bugs);
+  const price = quote(item.price, party, couponCode, today);
   if (price.couponError) return fail(400, price.couponError.code, price.couponError.message);
 
   const booking: Db['bookings'][number] = {
@@ -171,7 +168,7 @@ function createBooking(req: ApiRequest, db: Db, userId: number, now: Date, today
     couponCode: price.coupon?.code ?? null,
     discount: price.discount,
     total: price.total,
-    status: 'confirmed',
+    status: item.needsApproval ? 'pending' : 'confirmed',
     refundAmount: null,
     createdAt: now.toISOString(),
   };

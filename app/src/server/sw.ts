@@ -1,5 +1,4 @@
 /// <reference lib="webworker" />
-import { BUG_HEADER, parseBugs } from '../shared/bugs.ts';
 import { handle, type ApiResult } from './handler.ts';
 import { loadDb, saveDb } from './store.ts';
 
@@ -54,7 +53,6 @@ async function process(request: Request, url: URL): Promise<ApiResult> {
       query: url.searchParams,
       token: request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') || null,
       body,
-      bugs: parseBugs(request.headers.get(BUG_HEADER)),
     },
     db,
   );

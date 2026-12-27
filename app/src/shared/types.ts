@@ -11,6 +11,8 @@ export interface Item {
   /** 누적 예약 수. 인기순 정렬 기준 */
   popularity: number;
   summary: string;
+  /** true면 바로 확정되지 않고, 업체가 확인할 때까지 '확인중'으로 둔다. */
+  needsApproval?: boolean;
 }
 
 export interface Slot {
@@ -25,7 +27,7 @@ export interface ItemDetail extends Item {
   slots: Slot[];
 }
 
-export type BookingStatus = 'confirmed' | 'cancelled';
+export type BookingStatus = 'pending' | 'confirmed' | 'cancelled';
 
 export interface Booking {
   id: number;

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="네이버 예약의 공개된 이용 규칙을 참고한 가상 예약 서비스를 어떤 환경에서, 왜 이렇게 자동 검증했는지 단계별로 보여 주는 비공식 개인 포트폴리오" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>예약 서비스를 이렇게 검증했어요 · 하루예약 QA 데모</title>
+    <script>
+      // 예전에 안내한 이슈 제보 패널 주소(?qa=1)로 들어오면 스토어로 보낸다.
+      if (new URLSearchParams(location.search).get('qa') === '1') location.replace('v1.0/?qa=1');
+    </script>
+  </head>
+  <body>
+    <div id="root"><p class="boot">검증 기록을 불러오고 있어요…</p></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

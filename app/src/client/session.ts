@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { STORAGE } from '../shared/release.ts';
 import type { User } from '../shared/types.ts';
 
 export interface Session {
@@ -6,7 +7,7 @@ export interface Session {
   user: User;
 }
 
-const KEY = 'booking-qa-demo:session';
+const KEY = `${STORAGE}:session`;
 const listeners = new Set<() => void>();
 let current: Session | null = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
 

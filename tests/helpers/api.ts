@@ -1,6 +1,5 @@
-import type { Page } from '@playwright/test';
+import { test, type Page } from '@playwright/test';
 import type { Booking, ItemDetail } from '../../app/src/shared/types.ts';
-import { BUG_MODE } from './app.ts';
 import { USER } from './data.ts';
 
 export interface ApiResponse<T = any> {
@@ -22,10 +21,15 @@ export class ApiClient {
     this.page = page;
   }
 
-  async request<T = any>(method: string, path: string, body?: unknown): Promise<ApiResponse<T>> {
+  request<T = any>(method: string, path: string, body?: Record<string, unknown>): Promise<ApiResponse<T>> {
+    // 요청 본문의 비밀번호가 결과 화면에 남지 않게 예약 요청의 조건만 적는다.
+    const detail = body?.party === undefined ? '' : ` (${body.party}명${body.couponCode ? `, 쿠폰 ${body.couponCode}` : ''})`;
+    return test.step(`${method} /api${path} 호출${detail}`, () => this.send<T>(method, path, body));
+  }
+
+  private async send<T>(method: string, path: string, body?: unknown): Promise<ApiResponse<T>> {
     const headers: Record<string, string> = {};
     if (this.token) headers.Authorization = `Bearer ${this.token}`;
-    if (BUG_MODE) headers['X-Bug-Mode'] = BUG_MODE;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
 
     return this.page.evaluate(
