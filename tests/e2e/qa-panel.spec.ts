@@ -4,28 +4,28 @@ import { labelsFrom } from '../../scripts/label-manual-issue.mjs';
 import { ITEM, USER, openSlot } from '../helpers/data.ts';
 import { expect, expected, test } from '../helpers/fixtures.ts';
 
-test('[TC-16] 이슈 제보 패널 켜기와 끄기', expected('?qa=1에서만 패널이 보이고, 화면을 옮겨도 유지되며, ?qa=로 꺼진다.'), async ({ page, qaPanel, loginPage }) => {
+test('[TC-16] 이슈 제보 패널 켜기와 끄기', expected('?qa=1에서만 패널이 보이고, 화면을 옮겨도 유지되며, ?qa=로 꺼진다.'), async ({ page, qaPanel, auth }) => {
   await openApp(page);
   await expect(qaPanel.openButton).toBeHidden();
 
   await qaPanel.enable();
-  await loginPage.open();
+  await auth.open();
   await expect(qaPanel.openButton).toBeVisible();
 
   await openApp(page, '?qa=');
   await expect(qaPanel.openButton).toBeHidden();
 });
 
-test('[TC-17] 재현 스텝·사전조건·로그 자동 기록', expected('조작 순서, 예약 전 잔여 정원, API 응답이 기록되고 비밀번호·이메일·토큰은 남지 않는다.'), async ({ page, qaPanel, loginPage, detailPage }) => {
+test('[TC-17] 재현 스텝·사전조건·로그 자동 기록', expected('조작 순서, 예약 전 잔여 정원, API 응답이 기록되고 비밀번호·이메일·토큰은 남지 않는다.'), async ({ page, qaPanel, auth, booking }) => {
   const slot = openSlot();
   await qaPanel.enable();
-  await loginPage.loginAs();
-  await detailPage.open(ITEM.id);
-  await detailPage.selectSlot(slot);
-  const before = await detailPage.remaining(slot.time);
-  await detailPage.setParty(2);
-  await detailPage.bookButton.click();
-  await expect(detailPage.success).toBeVisible();
+  await auth.loginAs();
+  await booking.openItem(ITEM.id);
+  await booking.selectSlot(slot);
+  const before = await booking.remaining(slot.time);
+  await booking.setParty(2);
+  await booking.bookButton.click();
+  await expect(booking.success).toBeVisible();
   await qaPanel.open();
 
   await test.step('조작한 순서대로 스텝이 남는다', async () => {

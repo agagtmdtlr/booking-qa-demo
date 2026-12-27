@@ -47,8 +47,8 @@ flowchart LR
 | TC-08 | 예약 | 완료 안내, 정원 1 감소, 내역 반영 | [e2e/booking](tests/e2e/booking.spec.ts) | |
 | TC-09 | 정원 경계값 | 화면 차단, API 409 | [e2e/booking](tests/e2e/booking.spec.ts), [api/bookings](tests/api/bookings.spec.ts) | BUG-01 |
 | TC-10 | 입력 경계값 | 0명과 과거 날짜 차단 | [e2e/booking](tests/e2e/booking.spec.ts) | |
-| TC-11 | 쿠폰 계산 | (단가 × 인원) - 할인액 | [e2e/booking](tests/e2e/booking.spec.ts), [api/bookings](tests/api/bookings.spec.ts) | BUG-02 |
-| TC-12 | 쿠폰 예외 | 할인 없음, 사유 안내 | [e2e/booking](tests/e2e/booking.spec.ts) | |
+| TC-11 | 쿠폰 계산 | (단가 × 인원) - 할인액 | [e2e/pricing](tests/e2e/pricing.spec.ts), [api/bookings](tests/api/bookings.spec.ts) | BUG-02 |
+| TC-12 | 쿠폰 예외 | 할인 없음, 사유 안내 | [e2e/pricing](tests/e2e/pricing.spec.ts) | |
 | TC-13 | 예약 취소 | 취소 상태, 환불 금액, 정원 복구 | [e2e/booking](tests/e2e/booking.spec.ts), [api/bookings](tests/api/bookings.spec.ts) | |
 | TC-14 | 재취소 | 409, 정원 중복 복구 없음 | [api/bookings](tests/api/bookings.spec.ts) | |
 | TC-15 | 안정성 | 모바일·데스크톱에서 콘솔 에러, 404, 가로 스크롤 0건 | [e2e/stability](tests/e2e/stability.spec.ts) | |
@@ -58,6 +58,23 @@ flowchart LR
 
 TC 18건은 테스트 23개로 구현했습니다. 화면과 API를 따로 확인하는 TC가 4건, 화면 크기 두 가지로 도는 TC가 1건입니다.
 **정상 모드에서는 배포할 때마다 이 23개가 전부 통과해야 배포가 안전하다고 볼 수 있고**, 결함 모드 `1,2,3`에서는 TC-07, TC-09, TC-11의 테스트 5개가 실패하고 나머지 18개는 통과합니다.
+
+## 테스트 코드 구조
+
+화면이 바뀌면 고칠 곳이 한 군데가 되도록, 화면 조작을 기능별 모듈로 나누고 무엇을 확인하는지는 테스트에 남겼습니다.
+
+| 기능 | 모듈 | 맡는 조작 | 쓰는 테스트 |
+| --- | --- | --- | --- |
+| 로그인 | [`features/auth.ts`](tests/features/auth.ts) | 로그인 화면 열기, 계정 입력, 사용자명 | [e2e/auth](tests/e2e/auth.spec.ts) |
+| 탐색 | [`features/search.ts`](tests/features/search.ts) | 카테고리 필터, 검색, 정렬 | [e2e/search](tests/e2e/search.spec.ts) |
+| 예약 | [`features/booking.ts`](tests/features/booking.ts) | 날짜·시간·인원 선택, 예약, 내역, 취소 | [e2e/booking](tests/e2e/booking.spec.ts) |
+| 금액 | [`features/pricing.ts`](tests/features/pricing.ts) | 쿠폰 적용, 소계·할인·총액 | [e2e/pricing](tests/e2e/pricing.spec.ts) |
+| 이슈 제보 | [`features/qa-panel.ts`](tests/features/qa-panel.ts) | `?qa=1` 패널 열기, 입력, 로그 받기 | [e2e/qa-panel](tests/e2e/qa-panel.spec.ts) |
+
+- **모듈에는 조작만**: 요소 찾기, 클릭·입력, 화면이 준비될 때까지 기다리기를 둡니다. 기대 결과(`expect`)는 테스트에만 있어, 테스트만 읽어도 무엇을 검증하는지 알 수 있습니다.
+- **준비는 fixture로**: [`helpers/fixtures.ts`](tests/helpers/fixtures.ts)가 모듈을 만들어 넘기고 로그인도 맡습니다. 로그인이 필요한 화면 테스트는 `test.use({ signedInAs: USER })` 한 줄을, API 테스트는 `memberApi`를 씁니다. 테스트마다 새로 로그인하므로 앞 테스트의 결과에 기대지 않습니다.
+- **예약과 금액은 따로**: 같은 화면에 있지만 바뀌는 이유가 다릅니다. 정원 규칙이 바뀌면 예약을, 할인 규칙이 바뀌면 금액을 고칩니다. 이슈 라벨 `area:booking`, `area:pricing`과도 나뉘는 기준이 같습니다.
+- **결제 모듈은 없음**: 이 스토어에는 결제 단계가 없습니다. 결제할 금액이 정해지는 곳까지를 금액 모듈이 다룹니다.
 
 ## 이슈 분류·우선순위 기준
 
@@ -142,7 +159,7 @@ GitHub에서는 **Actions > QA E2E (Playwright → GitHub Issues) > Run workflow
 
 ```text
 app/       예약 스토어 (React, Vite) · src/server 가 REST API
-tests/     e2e 화면 테스트 · api API 테스트 · pages Page Object · helpers
+tests/     e2e 화면 테스트 · api API 테스트 · features 기능별 모듈 · helpers fixture와 데이터
 scripts/   report-to-github.mjs 실패 등록 · label-manual-issue.mjs 제보 라벨 · serve-pages.mjs 로컬 서버
 docs/      요구사항과 TC · 설정 가이드 · 결함 리포트
 .github/   workflows(deploy.yml, qa.yml, manual-issue.yml) · ISSUE_TEMPLATE(qa-manual.yml)

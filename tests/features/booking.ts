@@ -1,15 +1,15 @@
 import type { Locator, Page } from '@playwright/test';
 import { openApp } from '../helpers/app.ts';
 
-export class DetailPage {
+/** 예약 기능: 상품 상세의 예약 폼(날짜·시간·인원)과 내 예약(내역·취소). 쿠폰과 금액은 pricing.ts */
+export class BookingModule {
   readonly form: Locator;
   readonly bookButton: Locator;
   readonly success: Locator;
   readonly error: Locator;
   readonly party: Locator;
-  readonly subtotal: Locator;
-  readonly discount: Locator;
-  readonly total: Locator;
+  readonly historyHeading: Locator;
+  readonly rows: Locator;
   private readonly page: Page;
 
   constructor(page: Page) {
@@ -19,12 +19,13 @@ export class DetailPage {
     this.success = this.form.getByRole('status').filter({ hasText: '예약이 완료되었습니다' });
     this.error = this.form.getByRole('alert');
     this.party = this.form.getByLabel('선택한 인원');
-    this.subtotal = page.getByTestId('price-subtotal');
-    this.discount = page.getByTestId('price-discount');
-    this.total = page.getByTestId('price-total');
+    this.historyHeading = page.getByRole('heading', { name: '내 예약' });
+    this.rows = page.getByTestId('booking');
   }
 
-  async open(itemId: number): Promise<void> {
+  // 예약하기 (/items/:id)
+
+  async openItem(itemId: number): Promise<void> {
     await openApp(this.page, `items/${itemId}`);
     await this.form.waitFor();
   }
@@ -55,8 +56,23 @@ export class DetailPage {
     }
   }
 
-  async applyCoupon(code: string): Promise<void> {
-    await this.form.getByLabel('쿠폰 코드').fill(code);
-    await this.form.getByRole('button', { name: '적용' }).click();
+  // 내 예약 (/bookings)
+
+  async openHistory(): Promise<void> {
+    await openApp(this.page, 'bookings');
+    await this.historyHeading.waitFor();
+  }
+
+  status(row: Locator): Locator {
+    return row.getByTestId('booking-status');
+  }
+
+  refund(row: Locator): Locator {
+    return row.getByTestId('booking-refund');
+  }
+
+  async cancel(row: Locator): Promise<void> {
+    await row.getByRole('button', { name: '예약 취소' }).click();
+    await row.getByRole('button', { name: '취소하기' }).click();
   }
 }

@@ -63,7 +63,7 @@
 booking-qa-demo/
   app/                 # 가상 예약 스토어 (웹 + 경량 API)
   tests/
-    pages/             # Page Object Model (LoginPage, ListPage, DetailPage, BookingPage)
+    features/          # 기능별 모듈 (auth, search, booking, pricing, qa-panel)
     e2e/               # Playwright UI E2E (tc-01 ~ tc-15 매핑)
     api/               # REST API 상태코드·스키마·예외 검증
   docs/

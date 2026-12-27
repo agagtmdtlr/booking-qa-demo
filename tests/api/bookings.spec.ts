@@ -3,11 +3,7 @@ import { expect, expected, test } from '../helpers/fixtures.ts';
 
 const idOf = ({ date, time }: { date: string; time: string }) => slotId(ITEM.id, date, time);
 
-test.beforeEach(async ({ api }) => {
-  expect((await api.login()).status).toBe(200);
-});
-
-test('[TC-09] API: 정원을 넘는 예약 요청', expected('잔여 1명 슬롯의 2명 예약과 마감 슬롯 예약에 409를 반환하고 잔여 정원이 그대로다. (BUG-01 검증)'), async ({ api }) => {
+test('[TC-09] API: 정원을 넘는 예약 요청', expected('잔여 1명 슬롯의 2명 예약과 마감 슬롯 예약에 409를 반환하고 잔여 정원이 그대로다. (BUG-01 검증)'), async ({ memberApi: api }) => {
   const oneLeft = idOf(oneLeftSlot());
   expect(await api.remaining(ITEM.id, oneLeft)).toBe(1);
 
@@ -19,7 +15,7 @@ test('[TC-09] API: 정원을 넘는 예약 요청', expected('잔여 1명 슬롯
   expect.soft(soldOut.status, '마감 슬롯에 1명').toBe(409);
 });
 
-test('[TC-11] API: 2명 + 정액/정률 쿠폰 응답 금액', expected('응답의 total이 (단가 × 인원) - 할인액과 같다. (BUG-02 검증)'), async ({ api }) => {
+test('[TC-11] API: 2명 + 정액/정률 쿠폰 응답 금액', expected('응답의 total이 (단가 × 인원) - 할인액과 같다. (BUG-02 검증)'), async ({ memberApi: api }) => {
   const subtotal = ITEM.price * 2;
   const { date } = openSlot();
   const cases = [
@@ -33,7 +29,7 @@ test('[TC-11] API: 2명 + 정액/정률 쿠폰 응답 금액', expected('응답�
   }
 });
 
-test('[TC-13] API: 예약 취소와 정원 복구', expected('200과 취소 상태를 반환하고 잔여 정원이 인원만큼 복구된다.'), async ({ api }) => {
+test('[TC-13] API: 예약 취소와 정원 복구', expected('200과 취소 상태를 반환하고 잔여 정원이 인원만큼 복구된다.'), async ({ memberApi: api }) => {
   const slot = idOf(openSlot());
   const before = await api.remaining(ITEM.id, slot);
   const { status, body: booking } = await api.book({ itemId: ITEM.id, slotId: slot, party: 3 });
@@ -46,7 +42,7 @@ test('[TC-13] API: 예약 취소와 정원 복구', expected('200과 취소 상�
   expect(await api.remaining(ITEM.id, slot)).toBe(before);
 });
 
-test('[TC-14] API: 이미 취소된 예약 재취소', expected('409를 반환하고 잔여 정원이 중복 복구되지 않는다.'), async ({ api }) => {
+test('[TC-14] API: 이미 취소된 예약 재취소', expected('409를 반환하고 잔여 정원이 중복 복구되지 않는다.'), async ({ memberApi: api }) => {
   const slot = idOf(openSlot());
   const before = await api.remaining(ITEM.id, slot);
   const { body: booking } = await api.book({ itemId: ITEM.id, slotId: slot, party: 2 });

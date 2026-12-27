@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { openApp } from '../helpers/app.ts';
 
-export class ListPage {
+/** 탐색 기능: 상품 목록의 카테고리 필터, 검색, 정렬 */
+export class SearchModule {
   readonly cards: Locator;
   readonly names: Locator;
   readonly categories: Locator;
@@ -33,7 +34,7 @@ export class ListPage {
     await response;
   }
 
-  search(keyword: string): Promise<void> {
+  searchFor(keyword: string): Promise<void> {
     return this.refresh('q', keyword, async () => {
       await this.page.getByRole('searchbox', { name: '검색어' }).fill(keyword);
       await this.page.getByRole('button', { name: '검색', exact: true }).click();
