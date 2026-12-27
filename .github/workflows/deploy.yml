@@ -1,5 +1,6 @@
-# main에 올라온 예약 스토어를 GitHub Pages에 배포한다.
-# 배포가 끝나면 qa.yml이 이어서 실행되어 "방금 배포한" 주소를 검증한다.
+# main에 올라온 안내 화면과 두 버전의 스토어를 GitHub Pages에 배포한다.
+#   1) 배포할 빌드를 러너에서 띄워 v1.0과 v1.1을 검증하고, 그 기록을 안내 화면에 넣는다.
+#   2) 배포가 끝나면 qa.yml이 이어서 실행되어 "방금 배포한" 주소를 다시 검증한다.
 name: Deploy (GitHub Pages)
 
 on:
@@ -8,12 +9,15 @@ on:
     branches: [main]
     paths:
       - 'app/**'
+      - 'site/**'
+      - 'qa/**'
       - 'tests/**'
       - 'scripts/**'
       - '.github/workflows/**'
       - 'package.json'
       - 'package-lock.json'
       - '*.config.ts'
+      - 'vite.release.ts'
 
 permissions:
   contents: read
@@ -30,7 +34,7 @@ jobs:
     # 무료 플랜의 비공개 저장소에서는 Pages를 쓸 수 없으므로 공개로 바꾼 뒤부터 배포한다.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -42,7 +46,24 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run test:unit
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: 배포할 빌드 검증하고 안내 화면에 기록 넣기
+        env:
+          BASE_URL: http://localhost:5173/booking-qa-demo/
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          nohup npm run serve > /tmp/serve.log 2>&1 &
+          curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-connrefused --output /dev/null "$BASE_URL"
+          npm run qa
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
       - uses: actions/upload-pages-artifact@v5
         with:
           # 실패한 배포를 다시 실행해도 이전 시도의 아티팩트와 이름이 겹치지 않게 한다.

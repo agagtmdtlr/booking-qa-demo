@@ -3,10 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BOOKING_WINDOW_DAYS, MAX_PARTY } from '../../shared/catalog.ts';
 import { addDays, formatDate, kstToday } from '../../shared/date.ts';
 import { COUPONS, quote, won } from '../../shared/pricing.ts';
+import { PLANTED } from '../../shared/release.ts';
 import type { Booking, ItemDetail, Slot } from '../../shared/types.ts';
 import { ApiError, api } from '../api.ts';
 import { Art } from '../Art.tsx';
-import { bugs } from '../bugMode.ts';
 import { getSession } from '../session.ts';
 
 export function DetailPage() {
@@ -35,6 +35,7 @@ export function DetailPage() {
         <h1>{item.name}</h1>
         <p>{item.summary}</p>
         <p className="price">{won(item.price)} <small>1인</small></p>
+        {item.needsApproval && <p className="hint">신청하면 업체가 확인한 뒤에 확정되는 상품이에요.</p>}
         <p className="hint">이용 3일 전까지 취소하면 전액, 그 뒤에는 절반을 환불해 드려요.</p>
       </article>
       <BookingForm item={item} onBooked={load} />
@@ -57,7 +58,7 @@ function BookingForm({ item, onBooked }: { item: ItemDetail; onBooked: () => voi
 
   const slots = item.slots.filter((slot) => slot.date === date);
   const slot = slots.find((s) => s.id === slotId);
-  const price = quote(item.price, party, coupon, today, bugs);
+  const price = quote(item.price, party, coupon, today);
 
   const dateError =
     date <= today
@@ -65,8 +66,7 @@ function BookingForm({ item, onBooked }: { item: ItemDetail; onBooked: () => voi
       : slots.length === 0
         ? `${BOOKING_WINDOW_DAYS}일 뒤까지만 예약할 수 있어요.`
         : '';
-  // BUG-01: 결함 모드에서는 화면의 정원 확인도 함께 빠진다.
-  const overCapacity = !bugs.has(1) && slot !== undefined && party > slot.remaining;
+  const overCapacity = !PLANTED && slot !== undefined && party > slot.remaining;
   const partyError =
     party < 1 ? '인원은 1명 이상 선택해 주세요.' : overCapacity ? `잔여 정원은 ${slot.remaining}명이에요.` : '';
   const canBook = slot !== undefined && !dateError && !partyError && !price.couponError && !busy;
@@ -84,7 +84,7 @@ function BookingForm({ item, onBooked }: { item: ItemDetail; onBooked: () => voi
       setCouponError('');
       return;
     }
-    const result = quote(item.price, party, code, today, bugs);
+    const result = quote(item.price, party, code, today);
     setCoupon(result.coupon?.code ?? null);
     setCouponError(result.couponError?.message ?? '');
   };
@@ -183,7 +183,8 @@ function BookingForm({ item, onBooked }: { item: ItemDetail; onBooked: () => voi
 
       {done && (
         <div className="message ok" role="status">
-          <strong>예약이 완료되었습니다</strong>
+          <strong>{done.status === 'pending' ? '예약 신청이 접수되었습니다' : '예약이 완료되었습니다'}</strong>
+          {done.status === 'pending' && <p>아직 확정이 아니에요. 업체가 확인하면 확정돼요.</p>}
           <p>
             예약번호 {done.id} · {formatDate(done.date)} {done.time} · {done.party}명 · {won(done.total)}
           </p>
@@ -197,7 +198,7 @@ function BookingForm({ item, onBooked }: { item: ItemDetail; onBooked: () => voi
 function SlotButton({ slot, selected, onSelect }: { slot: Slot; selected: boolean; onSelect: () => void }) {
   const soldOut = slot.remaining <= 0;
   return (
-    <button type="button" aria-pressed={selected} disabled={soldOut && !bugs.has(1)} onClick={onSelect}>
+    <button type="button" aria-pressed={selected} disabled={soldOut && !PLANTED} onClick={onSelect}>
       <span>{slot.time}</span>
       <small>{soldOut ? '마감' : `잔여 ${slot.remaining}명`}</small>
     </button>

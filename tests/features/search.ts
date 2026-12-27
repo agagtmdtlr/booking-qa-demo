@@ -1,5 +1,7 @@
-import type { Locator, Page } from '@playwright/test';
+import { test, type Locator, type Page } from '@playwright/test';
 import { openApp } from '../helpers/app.ts';
+
+const SORT_NAMES = { popular: '인기순', 'price-asc': '가격 낮은순', 'price-desc': '가격 높은순' } as const;
 
 /** 탐색 기능: 상품 목록의 카테고리 필터, 검색, 정렬 */
 export class SearchModule {
@@ -20,8 +22,10 @@ export class SearchModule {
   }
 
   async open(): Promise<void> {
-    await openApp(this.page);
-    await this.cards.first().waitFor();
+    await test.step('상품 목록을 연다', async () => {
+      await openApp(this.page);
+      await this.cards.first().waitFor();
+    });
   }
 
   /** 조건을 바꾸고, 그 조건으로 보낸 목록 요청의 응답이 올 때까지 기다린다. */
@@ -35,18 +39,21 @@ export class SearchModule {
   }
 
   searchFor(keyword: string): Promise<void> {
-    return this.refresh('q', keyword, async () => {
-      await this.page.getByRole('searchbox', { name: '검색어' }).fill(keyword);
-      await this.page.getByRole('button', { name: '검색', exact: true }).click();
-    });
+    return test.step(`'${keyword}'을(를) 검색한다`, () =>
+      this.refresh('q', keyword, async () => {
+        await this.page.getByRole('searchbox', { name: '검색어' }).fill(keyword);
+        await this.page.getByRole('button', { name: '검색', exact: true }).click();
+      }));
   }
 
   selectCategory(category: string): Promise<void> {
-    return this.refresh('category', category, () => this.categoryButton(category).click());
+    return test.step(`카테고리 '${category}'을(를) 고른다`, () =>
+      this.refresh('category', category, () => this.categoryButton(category).click()));
   }
 
   sortBy(value: 'popular' | 'price-asc' | 'price-desc'): Promise<void> {
-    return this.refresh('sort', value, () => this.page.getByLabel('정렬', { exact: true }).selectOption(value));
+    const sort = this.page.getByLabel('정렬', { exact: true });
+    return test.step(`정렬을 ${SORT_NAMES[value]}으로 바꾼다`, () => this.refresh('sort', value, () => sort.selectOption(value)));
   }
 
   categoryButton(category: string): Locator {

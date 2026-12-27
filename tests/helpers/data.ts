@@ -16,6 +16,9 @@ export const COUPON = {
 /** 단가 45,000원 */
 export const ITEM = { id: 1, name: '제주 돌담 도자기 클래스', price: 45000 };
 
+/** 업체가 확인해야 확정되는 상품 */
+export const APPROVAL_ITEM = { id: 2, name: '서울 한옥 다도 클래스' };
+
 export const dayAfter = (days: number): string => addDays(kstToday(), days);
 export const slotId = (itemId: number, date: string, time: string): string =>
   `${itemId}_${date}_${time.replace(':', '')}`;
@@ -25,5 +28,8 @@ export const oneLeftSlot = () => ({ date: dayAfter(1), time: '11:00' });
 export const soldOutSlot = () => ({ date: dayAfter(1), time: '14:00' });
 /** 여유가 있고 전액 환불되는 슬롯 */
 export const openSlot = () => ({ date: dayAfter(5), time: '18:00' });
+
+/** 여유가 있지만 이용일이 3일 안이라 취소 수수료가 붙는 슬롯 */
+export const feeSlot = () => ({ date: dayAfter(1), time: '18:00' });
 
 export const won = (amount: number): string => `${amount.toLocaleString('ko-KR')}원`;

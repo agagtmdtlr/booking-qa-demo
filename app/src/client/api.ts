@@ -1,6 +1,4 @@
-import { BUG_HEADER } from '../shared/bugs.ts';
 import type { ApiErrorBody, Booking, Item, ItemDetail, User } from '../shared/types.ts';
-import { bugMode } from './bugMode.ts';
 import { recordApi, recordBookingAttempt } from './qa/recorder.ts';
 import { clearSession, getSession } from './session.ts';
 
@@ -22,17 +20,17 @@ export async function startApi(): Promise<void> {
   if (!('serviceWorker' in navigator)) throw new Error('Service Worker를 쓸 수 없는 브라우저예요.');
   await navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE });
   const { active } = await navigator.serviceWorker.ready;
-  if (navigator.serviceWorker.controller) return;
+  // 상위 경로에 예전 워커가 남아 있으면 처음에는 그 워커가 맡으므로, 이 버전의 워커인지 확인한다.
+  const script = new URL(`${BASE}sw.js`, window.location.href).href;
+  const connected = () => navigator.serviceWorker.controller?.scriptURL === script;
+  if (connected()) return;
   await new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('API 연결 시간이 초과됐어요.')), 10_000);
-    navigator.serviceWorker.addEventListener(
-      'controllerchange',
-      () => {
-        clearTimeout(timer);
-        resolve();
-      },
-      { once: true },
-    );
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!connected()) return;
+      clearTimeout(timer);
+      resolve();
+    });
     active?.postMessage('claim');
   });
 }
@@ -41,7 +39,6 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const headers: Record<string, string> = {};
   const session = getSession();
   if (session) headers.Authorization = `Bearer ${session.token}`;
-  if (bugMode) headers[BUG_HEADER] = bugMode;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   const started = performance.now();

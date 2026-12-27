@@ -1,7 +1,9 @@
-# 결함 리포트 (BUG-01 ~ BUG-03)
+# 결함 리포트: v1.0에서 찾은 3건
 
-자동화가 결함을 실제로 잡아내는지 보여 주려고 일부러 넣은 결함 3건이다.
-주소에 `?bug=1`, `?bug=2`, `?bug=3`을 붙이면 켜지고, `?bug=`(빈 값)으로 끈다.
+> **스포일러.** 자동 검증이 결함을 실제로 찾아내는지 보려고 v1.0에 일부러 심은 결함의 정답이다.
+> 테스트와 판정 규칙은 이 문서와 `qa/planted-defects.json`을 읽지 않는다. 판정이 끝난 뒤 얼마나 찾았는지 채점할 때만 쓴다.
+
+v1.0은 `/v1.0/`에서, 모두 고친 v1.1은 `/v1.1/`에서 열린다.
 
 | ID | 제목 | 심각도 | 우선순위 | 영역 | 발견 TC | GitHub Issue |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -9,7 +11,8 @@
 | BUG-02 | 2명 이상이면 쿠폰 할인이 인원수만큼 중복 계산됨 | Critical (`severity:critical`) | P0 (`priority:P0`) | `area:pricing` | TC-11 (E2E, API) | [#2](https://github.com/agagtmdtlr/booking-qa-demo/issues/2) |
 | BUG-03 | 검색하면 카테고리 필터가 풀림 | Major (`severity:major`) | P1 (`priority:P1`) | `area:search` | TC-07 (E2E) | [#3](https://github.com/agagtmdtlr/booking-qa-demo/issues/3) |
 
-세 건 모두 결함 모드 `?bug=1,2,3`에서 GitHub Actions가 자동으로 GitHub Issues에 등록한다.
+결과는 [안내 화면](https://agagtmdtlr.github.io/booking-qa-demo/)에서 바로 볼 수 있다. GitHub Issues에는 `QA E2E` 워크플로우를 수동 실행하며 `report_to_github`를 켰을 때 등록한다.
+이슈 #1~#3은 결함을 주소의 `?bug=`로 켜던 때 등록되어 본문의 주소가 지금과 다르다.
 이슈 라벨은 `bug`, `qa-auto`, `tc-XX`와 함께 **`severity:*` · `priority:*` · `area:*`**로 분류된다.
 
 ## 심각도·우선순위 기준
@@ -21,7 +24,7 @@
 | **영역** (`area:*`) | **어디를 고쳐야 하나** | `area:booking` 예약 생성·정원·취소 / `area:pricing` 쿠폰·할인·결제 금액 / `area:search` 검색·필터·정렬 / `area:stability` 콘솔 에러·404·반응형 안정성 | BUG-01 `area:booking` · BUG-02 `area:pricing` · BUG-03 `area:search` |
 
 > 심각도는 "얼마나 나쁜가", 우선순위는 "언제 할 일인가"다. 손상은 크지만 다른 릴리즈에 묶어 고칠 수 있는 결함은 `severity:critical` + `priority:P1`처럼 조합될 수 있다.
-> 분류 규칙과 산정 이유·영향 범위는 `scripts/report-to-github.mjs`의 `TC_META`에 정의되어 있어 자동 리포트 본문에 그대로 들어간다.
+> 분류 규칙과 산정 이유·영향 범위는 `qa/spec.json`에 있어 안내 화면과 이슈 본문에 함께 쓰인다.
 
 공통 환경: Chromium(Playwright), 1280×720, ko-KR, Asia/Seoul. 계정 `demo@example.com` / `demo1234`.
 아래 실제 결과와 오류 로그는 2026-12-23 GitHub Actions 실행에서 가져왔다.
@@ -36,7 +39,7 @@
 
 **재현 절차**
 
-1. `/?bug=1`로 접속해 로그인한다.
+1. `/v1.0/`로 접속해 로그인한다.
 2. `제주 돌담 도자기 클래스`를 연다. 날짜는 내일(기본값) 그대로 둔다.
 3. `잔여 1명`인 11:00을 고르고 인원을 2명으로 올린다.
 4. `예약하기`를 누른다.
@@ -66,7 +69,7 @@ Received: 201
 
 **재현 절차**
 
-1. `/?bug=2`로 접속해 로그인한다.
+1. `/v1.0/`로 접속해 로그인한다.
 2. `제주 돌담 도자기 클래스`(45,000원)를 열고 인원을 2명으로 올린다.
 3. 쿠폰 `WELCOME5000`(5,000원 할인) 또는 `HARU10`(10% 할인)을 적용한다.
 
@@ -100,7 +103,7 @@ Received: "80,000원"
 
 **재현 절차**
 
-1. `/?bug=3`으로 접속한다.
+1. `/v1.0/`로 접속한다.
 2. 카테고리에서 `클래스`를 고른다.
 3. `제주`를 검색한다.
 
@@ -123,4 +126,4 @@ Error: expect(locator).toHaveText(expected) failed
 
 ## 운영 메모
 
-- 정상 모드에서 발견된 TC-15(`favicon.svg` 요청 실패)는 화면 이동 중 브라우저가 취소한 요청(`net::ERR_ABORTED`)을 테스트가 실패로 세던 **오탐**이었다. `bae7afe`에서 수정한 뒤 정상 모드 재검증에서 통과해 [#4](https://github.com/agagtmdtlr/booking-qa-demo/issues/4)는 종료(closed)했다. 오탐은 `severity:minor` · `priority:P2` · `area:stability`로 분류한다.
+- 고친 버전에서 발견된 TC-15(`favicon.svg` 요청 실패)는 화면 이동 중 브라우저가 취소한 요청(`net::ERR_ABORTED`)을 테스트가 실패로 세던 **오탐**이었다. `bae7afe`에서 수정한 뒤 재검증에서 통과해 [#4](https://github.com/agagtmdtlr/booking-qa-demo/issues/4)는 종료(closed)했다. 오탐은 `severity:minor` · `priority:P2` · `area:stability`로 분류한다.

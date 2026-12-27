@@ -33,10 +33,13 @@ export function BookingsPage() {
   );
 }
 
+const STATUS = { pending: '확인중', confirmed: '확정', cancelled: '취소' };
+
 function BookingRow({ booking, onChange }: { booking: Booking; onChange: (booking: Booking) => void }) {
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState('');
-  const confirmed = booking.status === 'confirmed';
+  const active = booking.status !== 'cancelled';
+  const refund = refundFor(booking.total, booking.date, kstToday());
 
   const cancel = async () => {
     try {
@@ -51,10 +54,11 @@ function BookingRow({ booking, onChange }: { booking: Booking; onChange: (bookin
     <li className="panel" data-testid="booking" data-booking-id={booking.id}>
       <div className="booking-head">
         <h2>{booking.itemName}</h2>
-        <span className={`badge ${booking.status}`} data-testid="booking-status">{confirmed ? '확정' : '취소'}</span>
+        <span className={`badge ${booking.status}`} data-testid="booking-status">{STATUS[booking.status]}</span>
       </div>
       <p>{formatDate(booking.date)} {booking.time} · {booking.party}명 · <strong>{won(booking.total)}</strong></p>
-      {!confirmed && <p data-testid="booking-refund">환불 금액 {won(booking.refundAmount ?? 0)}</p>}
+      {booking.status === 'pending' && <p className="hint">아직 확정이 아니에요. 업체가 확인하면 확정돼요.</p>}
+      {!active && <p data-testid="booking-refund">환불 금액 {won(booking.refundAmount ?? 0)}</p>}
 
       <details>
         <summary>상세 보기</summary>
@@ -65,10 +69,10 @@ function BookingRow({ booking, onChange }: { booking: Booking; onChange: (bookin
         </dl>
       </details>
 
-      {confirmed && !asking && <button type="button" onClick={() => setAsking(true)}>예약 취소</button>}
+      {active && !asking && <button type="button" onClick={() => setAsking(true)}>예약 취소</button>}
       {asking && (
         <div className="confirm" role="group" aria-label="예약 취소 확인">
-          <p>지금 취소하면 {won(refundFor(booking.total, booking.date, kstToday()))}을 환불해 드려요.</p>
+          <p data-testid="cancel-notice">취소 수수료 {won(booking.total - refund)}, 환불 예정 금액 {won(refund)}이에요.</p>
           <button type="button" className="danger" onClick={cancel}>취소하기</button>
           <button type="button" onClick={() => setAsking(false)}>유지하기</button>
         </div>

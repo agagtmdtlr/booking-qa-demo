@@ -15,5 +15,5 @@
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true
   },
-  "include": ["app/src", "tests", "*.config.ts"]
+  "include": ["app/src", "site/src", "tests", "*.config.ts"]
 }

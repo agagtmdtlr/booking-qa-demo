@@ -1,6 +1,7 @@
+import { STORAGE } from '../shared/release.ts';
 import { emptyDb, type Db } from './handler.ts';
 
-const DB_NAME = 'booking-qa-demo';
+const DB_NAME = STORAGE;
 const STORE = 'state';
 const KEY = 'db';
 

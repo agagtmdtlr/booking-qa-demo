@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { test, type Locator, type Page } from '@playwright/test';
 import { openApp } from '../helpers/app.ts';
 
 /** 수동 검증용 이슈 제보 패널 (?qa=1) */
@@ -31,19 +31,25 @@ export class QaPanel {
 
   /** 이 탭에서 패널을 켠다. 이후 다른 화면으로 옮겨도 유지된다. */
   async enable(): Promise<void> {
-    await openApp(this.page, '?qa=1');
-    await this.openButton.waitFor();
+    await test.step('?qa=1로 이슈 제보 패널을 켠다', async () => {
+      await openApp(this.page, '?qa=1');
+      await this.openButton.waitFor();
+    });
   }
 
   async open(): Promise<void> {
-    await this.openButton.click();
-    await this.dialog.getByText('로그 미리 보기').click();
+    await test.step('이슈 제보를 연다', async () => {
+      await this.openButton.click();
+      await this.dialog.getByText('로그 미리 보기').click();
+    });
   }
 
   async fill({ title, expected, actual }: { title: string; expected: string; actual: string }): Promise<void> {
-    await this.dialog.getByLabel('제목').fill(title);
-    await this.dialog.getByLabel('기대 결과').fill(expected);
-    await this.dialog.getByLabel('실제 결과').fill(actual);
+    await test.step('제목, 기대 결과, 실제 결과를 적는다', async () => {
+      await this.dialog.getByLabel('제목').fill(title);
+      await this.dialog.getByLabel('기대 결과').fill(expected);
+      await this.dialog.getByLabel('실제 결과').fill(actual);
+    });
   }
 
   async issue(): Promise<{ url: string; title: string; body: string }> {

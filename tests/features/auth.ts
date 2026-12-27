@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { test, type Locator, type Page } from '@playwright/test';
 import { openApp } from '../helpers/app.ts';
 import { USER } from '../helpers/data.ts';
 
@@ -15,19 +15,23 @@ export class AuthModule {
   }
 
   open(): Promise<void> {
-    return openApp(this.page, 'login');
+    return test.step('로그인 화면을 연다', () => openApp(this.page, 'login'));
   }
 
   async submit(email: string, password: string): Promise<void> {
-    await this.page.getByLabel('이메일').fill(email);
-    await this.page.getByLabel('비밀번호').fill(password);
-    await this.page.getByRole('main').getByRole('button', { name: '로그인' }).click();
+    await test.step(`${email} 계정으로 로그인을 누른다`, async () => {
+      await this.page.getByLabel('이메일').fill(email);
+      await this.page.getByLabel('비밀번호').fill(password);
+      await this.page.getByRole('main').getByRole('button', { name: '로그인' }).click();
+    });
   }
 
   /** 준비 단계용: 로그인을 끝내고 사용자명이 보일 때까지 기다린다. */
   async loginAs(account: { email: string; password: string } = USER): Promise<void> {
-    await this.open();
-    await this.submit(account.email, account.password);
-    await this.userName.waitFor();
+    await test.step('로그인을 마친다', async () => {
+      await this.open();
+      await this.submit(account.email, account.password);
+      await this.userName.waitFor();
+    });
   }
 }

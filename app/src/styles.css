@@ -53,8 +53,8 @@ button[aria-pressed='true'] { border-color: var(--brand); background: var(--bran
 .header nav a.active { color: var(--brand); font-weight: 600; }
 .user { color: var(--muted); }
 
-.bug-banner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 20px; background: #5b1f18; color: #fff; font-size: 0.9rem; }
-.bug-banner a { color: #ffd9a0; }
+.demo-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 20px; background: #22302c; color: #fff; font-size: 0.88rem; }
+.demo-bar a { color: #bfe3d6; }
 
 .footer { max-width: 1080px; margin: 0 auto; padding: 20px; color: var(--muted); font-size: 0.85rem; }
 .footer a { margin-right: 10px; }
@@ -127,6 +127,7 @@ label input { width: 100%; min-width: 0; font-weight: 400; }
 .bookings summary { cursor: pointer; }
 .badge { flex: none; padding: 2px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
 .badge.confirmed { background: var(--brand-soft); color: var(--brand-dark); }
+.badge.pending { background: #fdf1d8; color: #7a5200; }
 .badge.cancelled { background: #ecebe7; color: var(--muted); }
 .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .confirm p { width: 100%; }

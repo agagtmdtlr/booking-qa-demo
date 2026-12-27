@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { test, type Locator, type Page } from '@playwright/test';
 
 /**
  * 금액 기능: 예약 폼 안의 쿠폰과 금액 요약.
@@ -20,7 +20,9 @@ export class PricingModule {
   }
 
   async applyCoupon(code: string): Promise<void> {
-    await this.form.getByLabel('쿠폰 코드').fill(code);
-    await this.form.getByRole('button', { name: '적용' }).click();
+    await test.step(`쿠폰 ${code}을(를) 적용한다`, async () => {
+      await this.form.getByLabel('쿠폰 코드').fill(code);
+      await this.form.getByRole('button', { name: '적용' }).click();
+    });
   }
 }

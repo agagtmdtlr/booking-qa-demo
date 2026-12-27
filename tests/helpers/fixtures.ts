@@ -51,5 +51,5 @@ export const test = base.extend<Options & Fixtures>({
 
 export { expect };
 
-/** GitHub Issues 리포트의 "기대 결과"에 들어갈 문구 */
+/** 검증 결과 화면과 GitHub Issues의 "기대 결과"에 들어갈 문구 */
 export const expected = (description: string) => ({ annotation: { type: 'expected', description } });
