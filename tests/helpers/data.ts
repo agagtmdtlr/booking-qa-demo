@@ -23,9 +23,14 @@ export const dayAfter = (days: number): string => addDays(kstToday(), days);
 export const slotId = (itemId: number, date: string, time: string): string =>
   `${itemId}_${date}_${time.replace(':', '')}`;
 
-/** 시드 데이터가 고정해 둔 경계값 슬롯 */
-export const oneLeftSlot = () => ({ date: dayAfter(1), time: '11:00' });
+/** 시드 데이터가 고정해 둔 마감 슬롯 */
 export const soldOutSlot = () => ({ date: dayAfter(1), time: '14:00' });
+/**
+ * 경계값을 볼 때 맞춰 둘 잔여 정원. 다른 손님이 먼저 예약해 3명만 남긴 뒤
+ * 한도 아래(2명), 한도(3명), 한도 위(4명)를 나란히 시도한다.
+ */
+export const LIMIT = 3;
+
 /** 여유가 있고 전액 환불되는 슬롯 */
 export const openSlot = () => ({ date: dayAfter(5), time: '18:00' });
 

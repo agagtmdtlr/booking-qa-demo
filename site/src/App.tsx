@@ -14,8 +14,8 @@ export function App({ results }: { results: Results }) {
       </header>
       <main>
         <section className="intro">
-          <h1>예약 서비스를 이렇게 검증했어요</h1>
-          <p>네이버 예약의 공개된 이용 규칙을 참고해 가상 서비스를 만들고, 자동 검증 환경을 꾸렸어요. 왜 그렇게 했는지 단계별로 보여 드려요.</p>
+          <h1>어떤 구조로 보면 이런 이슈를 탐지할 수 있을까?</h1>
+          <p>정답은 아니지만 제가 고른 방법이에요. 네이버 예약의 공개된 이용 규칙을 참고한 가상 예약 서비스에 적용하고, 그 결과를 함께 담았어요.</p>
         </section>
         <Tour results={results} />
         <ResultList results={results} />

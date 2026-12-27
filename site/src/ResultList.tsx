@@ -1,7 +1,8 @@
 import {
-  REPO, VERDICT_NAMES, asset, countOf, defectsOf, formatTime, keyMismatch,
-  type CaseRecord, type Results, type TestRecord, type Verdict,
+  REPO, VERDICT_NAMES, asset, countOf, defectsOf, formatDuration, formatTime,
+  type CaseRecord, type Method, type Results, type TestRecord, type Verdict,
 } from './data.ts';
+import { TryTable } from './stages.tsx';
 
 const SEVERITY = { critical: '심각', major: '중요', minor: '경미' };
 
@@ -15,24 +16,38 @@ const RULES: { verdict: Verdict; when: string }[] = [
 const Badge = ({ verdict }: { verdict: Verdict }) => <span className={`badge ${verdict}`}>{VERDICT_NAMES[verdict]}</span>;
 
 export function ResultList({ results }: { results: Results }) {
+  const { methods, cases, detection, releases, environment } = results;
+  const { planted, found, extra } = detection;
   const defects = defectsOf(results);
-  const { planted, found, extra } = results.detection;
-  const fixed = defects.filter((c) => c.runs['1.1'].verdict === 'pass').length;
+  // 방법에 연결하지 않은 결함이 나오면 빠뜨리지 않고 따로 보여 준다.
+  const others = defects.filter((c) => !methods.some((m) => m.case === c.id));
+  const caught = methods.filter((m) => defects.some((c) => c.id === m.case)).length;
 
   return (
     <section id="results" className="results" aria-labelledby="results-title">
-      <h2 id="results-title">
-        TC {results.cases.length}건으로 결함 {defects.length}건을 찾았고, {fixed === defects.length ? '고친 버전에서 모두 통과했어요' : `${fixed}건이 고쳐졌어요`}
-      </h2>
+      <h2 id="results-title">적용해 보니 구조 {methods.length}가지가 이슈 {caught}건을 탐지했어요</h2>
       <p className="lead">
-        {formatTime(results.ranAt)} 실행. v1.0에 일부러 숨겨 둔 결함 {planted}건 가운데 {found}건을 찾았고,{' '}
-        {extra.length > 0 ? `숨겨 둔 것이 아닌데 결함으로 나온 것이 ${extra.length}건 있어요.` : '잘못 잡은 것은 없어요.'}
+        v1.0에 일부러 심은 결함 {planted}건 가운데 {found}건을 찾았고,{' '}
+        {extra.length > 0 ? `심지 않은 곳에서 결함으로 나온 것이 ${extra.length}건 있어요.` : '잘못 잡은 것은 없어요.'} {formatTime(results.ranAt)} 실행이에요.
       </p>
 
-      <h3>찾은 결함</h3>
-      <ul className="defects">
-        {defects.map((c) => <Defect key={c.id} record={c} results={results} />)}
+      <ul className="methods">
+        {methods.map((method) => (
+          <MethodCard key={method.id} method={method} record={cases.find((c) => c.id === method.case)!} results={results} />
+        ))}
       </ul>
+      {others.length > 0 && <p className="lead">그 밖에 찾은 결함: {others.map((c) => `${c.id} ${c.title}`).join(', ')}</p>}
+
+      <p className="limits">
+        <b>이 구조로 탐지하기 어려운 이슈</b> 마지막 한 자리에 여러 명이 동시에 예약하는 문제는 실제 서버가 없어 여기서 재현할 수 없어요. 사양에 적혀 있지 않은 문제도 이 방법만으로는 놓칠 수 있어요.
+      </p>
+
+      <h3>이렇게 돌렸어요</h3>
+      <dl className="facts setup">
+        <div><dt>집중한 곳</dt><dd>정원, 시간, 금액이 얽혀 틀리면 손해가 큰 예약</dd></div>
+        <div><dt>코드 구조</dt><dd>예약, 금액, 탐색, 로그인을 모듈로 나눠 바뀐 기능의 파일만 고치기</dd></div>
+        <div><dt>실행</dt><dd>{environment.runner}에서 Playwright 테스트 {releases['1.0'].tests}개를 버전마다 {formatDuration(releases['1.0'].durationMs)}, {formatDuration(releases['1.1'].durationMs)}</dd></div>
+      </dl>
 
       <h3>판정 기준</h3>
       <table className="rules">
@@ -77,25 +92,19 @@ export function ResultList({ results }: { results: Results }) {
   );
 }
 
-function Defect({ record, results }: { record: CaseRecord; results: Results }) {
-  const mismatch = keyMismatch(record);
+function MethodCard({ method, record, results }: { method: Method; record: CaseRecord; results: Results }) {
   return (
-    <li data-testid="defect">
+    <li data-testid="method">
+      <div className="method-text">
+        <h3>{method.issue}</h3>
+        <p><b>{method.structure}</b> {method.how}</p>
+        <p className="after">
+          적용 사례 {record.id}: v1.0 <Badge verdict={record.runs['1.0'].verdict} /> v1.1 <Badge verdict={record.runs['1.1'].verdict} />
+        </p>
+      </div>
+      <TryTable method={method} />
       <details>
-        <summary>
-          <span className="defect-head">
-            <span className={`severity ${record.severity}`}>{SEVERITY[record.severity]} {record.priority}</span>
-            <span className="title">{record.title}</span>
-          </span>
-          {mismatch && (
-            <span className="compare">
-              <span>{mismatch.label}</span>
-              <span>기대 <b>{mismatch.expected}</b></span>
-              <span>실제 <b className="defect">{mismatch.actual}</b></span>
-            </span>
-          )}
-          <span className="after">{record.id}, v1.1에서 {VERDICT_NAMES[record.runs['1.1'].verdict]} <u>근거 보기</u></span>
-        </summary>
+        <summary>{record.id}의 근거 보기</summary>
         <Evidence record={record} results={results} />
       </details>
     </li>
@@ -116,7 +125,7 @@ function Evidence({ record, results }: { record: CaseRecord; results: Results })
           </dd>
         </div>
         <div><dt>기대 결과</dt><dd>{record.expected}</dd></div>
-        <div><dt>위험</dt><dd>{record.risk}</dd></div>
+        <div><dt>위험</dt><dd>{SEVERITY[record.severity]}({record.priority}). {record.risk}</dd></div>
       </dl>
       {record.runs['1.0'].tests.map((t) => <TestDetail key={t.layer + t.title} test={t} />)}
       {defect && (

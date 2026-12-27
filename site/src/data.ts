@@ -31,6 +31,21 @@ export interface Frame {
   image: string;
   caption: string;
   tap: { x: number; y: number } | null;
+  /** 이 장면까지 결과가 나온 시도의 수 */
+  tried: number;
+}
+
+/** 이슈를 찾는 구조 하나와 그것을 적용한 사례 */
+export interface Method {
+  id: string;
+  name: string;
+  case: string;
+  answer: string;
+  issue: string;
+  missed: string;
+  structure: string;
+  how: string;
+  tries: { name: string; layer: string; expected: string; actual: Record<Version, string | null> }[];
 }
 
 export interface Results {
@@ -40,6 +55,7 @@ export interface Results {
   environment: { runner: string; browser: string };
   requirements: Record<string, { text: string; basis: 'reference' | 'own' }>;
   features: Record<string, string>;
+  methods: Method[];
   releases: Record<Version, { tests: number; durationMs: number }>;
   cases: CaseRecord[];
   detection: { planted: number; found: number; missed: string[]; extra: string[] };
@@ -61,19 +77,7 @@ export const VERDICT_NAMES: Record<Verdict, string> = { pass: '통과', defect: 
 export const countOf = (results: Results, version: Version, verdict: Verdict) =>
   results.cases.filter((c) => c.runs[version].verdict === verdict).length;
 
-export const defectsOf = (results: Results) => {
-  // 이 데모가 집중하는 예약과 금액부터 보여 준다.
-  const order = Object.keys(results.features);
-  return results.cases
-    .filter((c) => c.runs['1.0'].verdict === 'defect')
-    .sort((a, b) => order.indexOf(a.feature) - order.indexOf(b.feature));
-};
-
-/** 결함을 가장 잘 보여 주는 확인 하나. 금액이나 상태 코드처럼 값이 있는 것을 고른다. */
-export const keyMismatch = (c: CaseRecord) => {
-  const all = c.runs['1.0'].tests.flatMap((t) => t.mismatches);
-  return all.find((m) => /총액|상태 코드|노출된 상품/.test(m.label)) ?? all[0];
-};
+export const defectsOf = (results: Results) => results.cases.filter((c) => c.runs['1.0'].verdict === 'defect');
 
 const time = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Seoul', hourCycle: 'h23' });
 export const formatTime = (iso: string) => time.format(new Date(iso));

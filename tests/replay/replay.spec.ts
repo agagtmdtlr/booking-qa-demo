@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Locator, Page } from '@playwright/test';
-import { COUPON, ITEM, USER, oneLeftSlot, openSlot } from '../helpers/data.ts';
+import { COUPON, ITEM, LIMIT, USER, openSlot, slotId } from '../helpers/data.ts';
 import { test as base } from '../helpers/fixtures.ts';
 
 /**
@@ -12,6 +12,8 @@ interface Frame {
   image: string;
   caption: string;
   tap: { x: number; y: number } | null;
+  /** 이 장면까지 결과가 나온 시도의 수. 옆의 표가 이만큼 채워진다. */
+  tried: number;
 }
 
 class Camera {
@@ -27,14 +29,14 @@ class Camera {
   }
 
   /** target을 화면 가운데로 옮기고 찍는다. tap이면 다음 동작에서 누를 곳으로 표시한다. */
-  async shoot(caption: string, target: Locator, { tap = false } = {}): Promise<void> {
+  async shoot(caption: string, target: Locator, { tap = false, tried = this.frames.at(-1)?.tried ?? 0 } = {}): Promise<void> {
     await target.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const box = await target.boundingBox();
     const { width, height } = this.page.viewportSize()!;
     const image = `${this.id}-${this.frames.length + 1}.jpg`;
     await this.page.screenshot({ path: path.join(this.dir, image), type: 'jpeg', quality: 72, animations: 'disabled' });
     const at = tap && box ? { x: (box.x + box.width / 2) / width, y: (box.y + box.height / 2) / height } : null;
-    this.frames.push({ image, caption, tap: at });
+    this.frames.push({ image, caption, tap: at, tried });
   }
 }
 
@@ -57,39 +59,39 @@ const test = base.extend<{ record: (id: string) => Camera }>({
 test.use({ signedInAs: USER });
 test.describe.configure({ retries: 1 });
 
-test('예약 한 건을 끝까지', async ({ record, search, booking }) => {
-  const camera = record('booking');
+test('TC-07 장면', async ({ record, search }) => {
+  const camera = record('TC-07');
   await search.open();
-  await camera.shoot('상품 목록을 연다', search.cards.first());
-  await booking.openItem(ITEM.id);
-  await booking.selectDate(openSlot().date);
-  await camera.shoot('날짜와 시간을 고른다', booking.slot(openSlot().time), { tap: true });
-  await booking.slot(openSlot().time).click();
-  await camera.shoot('예약하기를 누른다', booking.bookButton, { tap: true });
-  await booking.submit();
-  await booking.success.waitFor();
-  await camera.shoot('예약이 확정된다', booking.success);
-  await booking.openHistory();
-  await booking.rows.first().waitFor();
-  await camera.shoot('내 예약에 나타난다', booking.rows.first());
+  await search.selectCategory('클래스');
+  await camera.shoot('카테고리만 골라 본다', search.cards.first(), { tried: 1 });
+  await search.open();
+  await search.searchFor('제주');
+  await camera.shoot('검색만 해 본다', search.cards.first(), { tried: 2 });
+  await camera.shoot('검색한 채로 카테고리도 고른다', search.categoryButton('클래스'), { tap: true });
+  await search.selectCategory('클래스');
+  await camera.shoot('두 조건에 맞는 상품만 남는지 본다', search.cards.first(), { tried: 3 });
 });
 
-test('TC-09 장면', async ({ record, booking }) => {
+test('TC-09 장면', async ({ record, booking, otherGuest }) => {
   const camera = record('TC-09');
-  const slot = oneLeftSlot();
+  const slot = openSlot();
+  await otherGuest.leaveSeats(ITEM.id, slotId(ITEM.id, slot.date, slot.time), LIMIT);
   await booking.openItem(ITEM.id);
   await booking.selectDate(slot.date);
-  await camera.shoot('잔여 1명인 시간을 고른다', booking.slot(slot.time), { tap: true });
+  await camera.shoot('잔여 3명인 시간을 고른다', booking.slot(slot.time), { tap: true });
   await booking.slot(slot.time).click();
-  await booking.setParty(2);
-  await camera.shoot('인원을 2명으로 늘린다', booking.party);
-  await camera.shoot('예약하기를 누른다', booking.bookButton, { tap: true });
+  await booking.setParty(LIMIT - 1);
+  await camera.shoot('한도 아래, 2명으로 맞춘다', booking.party, { tried: 1 });
+  await booking.setParty(LIMIT);
+  await camera.shoot('한도와 같은 3명으로 맞춘다', booking.party, { tried: 2 });
+  await booking.setParty(LIMIT + 1);
+  await camera.shoot('한도를 넘겨 4명으로 예약한다', booking.bookButton, { tap: true });
   if (await booking.bookButton.isEnabled()) {
     await booking.submit();
     await booking.success.waitFor();
-    await camera.shoot('정원을 넘겼는데 예약이 확정됐다', booking.success);
+    await camera.shoot('막히지 않고 확정됐다', booking.success, { tried: 3 });
   } else {
-    await camera.shoot('정원을 넘겼다고 안내하고 막는다', booking.error);
+    await camera.shoot('안내가 나오고 막힌다', booking.error, { tried: 3 });
   }
 });
 
@@ -97,9 +99,9 @@ test('TC-11 장면', async ({ record, booking, pricing }) => {
   const camera = record('TC-11');
   await booking.openItem(ITEM.id);
   await booking.selectSlot(openSlot());
-  await booking.setParty(2);
-  await camera.shoot('인원 2명, 상품 금액은 90,000원', pricing.subtotal);
   await pricing.applyCoupon(COUPON.fixed.code);
-  await camera.shoot('5,000원 할인 쿠폰을 적용한다', pricing.discount);
-  await camera.shoot('총액이 85,000원인지 확인한다', pricing.total);
+  await camera.shoot('1명으로 5,000원 쿠폰을 쓴다', pricing.total, { tried: 1 });
+  await booking.setParty(2);
+  await camera.shoot('같은 쿠폰으로 2명을 예약한다', booking.party);
+  await camera.shoot('2명의 총액을 따로 계산한 값과 비교한다', pricing.total, { tried: 3 });
 });

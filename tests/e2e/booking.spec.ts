@@ -1,4 +1,4 @@
-import { APPROVAL_ITEM, ITEM, USER, dayAfter, feeSlot, oneLeftSlot, openSlot, soldOutSlot, won } from '../helpers/data.ts';
+import { APPROVAL_ITEM, ITEM, USER, LIMIT, dayAfter, feeSlot, openSlot, slotId, soldOutSlot, won } from '../helpers/data.ts';
 import { expect, expected, test } from '../helpers/fixtures.ts';
 
 test.use({ signedInAs: USER });
@@ -21,16 +21,20 @@ test('[TC-08] 날짜·시간·인원 1명 선택 후 예약 확정', expected('�
   await expect(row, '내 예약의 시간, 인원, 금액').toContainText(`${slot.time} · 1명 · ${won(ITEM.price)}`);
 });
 
-test('[TC-09] 잔여 정원 1명인 슬롯에 2명 예약 시도', expected('화면에서 정원 초과를 안내하고 예약 버튼을 막는다. 마감 슬롯은 선택할 수 없다.'), async ({ booking }) => {
-  const slot = oneLeftSlot();
+test('[TC-09] 잔여 정원의 앞, 그 값, 뒤로 예약', expected('잔여 3명일 때 2명과 3명은 예약할 수 있고, 4명은 안내와 함께 막힌다. 마감된 시간은 고를 수 없다.'), async ({ booking, otherGuest }) => {
+  const slot = openSlot();
+  await otherGuest.leaveSeats(ITEM.id, slotId(ITEM.id, slot.date, slot.time), LIMIT);
   await booking.openItem(ITEM.id);
   await booking.selectSlot(slot);
-  await expect(booking.slot(slot.time), '예약 전 잔여 정원').toContainText('잔여 1명');
-  await booking.setParty(2);
+  await expect(booking.slot(slot.time), '예약 전 잔여 정원').toContainText(`잔여 ${LIMIT}명`);
 
-  await expect.soft(booking.error, '정원 초과 안내').toHaveText('잔여 정원은 1명이에요.');
-  await expect.soft(booking.bookButton, '정원을 넘겼을 때 예약하기 버튼').toBeDisabled();
-  await expect.soft(booking.slot(soldOutSlot().time), '마감된 시간 버튼').toBeDisabled();
+  await booking.setParty(LIMIT - 1);
+  await expect.soft(booking.bookButton, '한도 아래(2명)일 때 예약하기 버튼').toBeEnabled();
+  await booking.setParty(LIMIT);
+  await expect.soft(booking.bookButton, '한도(3명)일 때 예약하기 버튼').toBeEnabled();
+  await booking.setParty(LIMIT + 1);
+  await expect.soft(booking.bookButton, '한도 위(4명)일 때 예약하기 버튼').toBeDisabled();
+  await expect.soft(booking.error, '정원 초과 안내').toHaveText(`잔여 정원은 ${LIMIT}명이에요.`);
 
   // 막히지 않았다면 실제로 확정되는지까지 확인해 증빙으로 남긴다. 안내가 늦게 뜰 수 있어 잠시 기다린다.
   let confirmed = false;
@@ -39,6 +43,9 @@ test('[TC-09] 잔여 정원 1명인 슬롯에 2명 예약 시도', expected('화
     confirmed = await booking.success.waitFor({ timeout: 5_000 }).then(() => true, () => false);
   }
   expect.soft(confirmed ? '확정됨' : '확정되지 않음', '정원을 넘긴 예약').toBe('확정되지 않음');
+
+  await booking.selectDate(soldOutSlot().date);
+  await expect.soft(booking.slot(soldOutSlot().time), '마감된 시간 버튼').toBeDisabled();
 });
 
 test('[TC-10] 인원 0명 또는 과거 날짜 선택 시도', expected('유효성 오류가 표시되고 예약 버튼이 비활성화된다.'), async ({ booking }) => {

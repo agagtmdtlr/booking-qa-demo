@@ -12,7 +12,7 @@ async function openSite(page: Page): Promise<Results> {
   return results;
 }
 
-const tour = (page: Page) => page.getByRole('region', { name: '검증 과정 안내' });
+const tour = (page: Page) => page.getByRole('region', { name: '이슈를 찾는 구조 안내' });
 
 test('결과 목록이 실행 기록과 같다', async ({ page }) => {
   const results = await openSite(page);
@@ -24,19 +24,26 @@ test('결과 목록이 실행 기록과 같다', async ({ page }) => {
     await expect(row).toContainText(`v1.0 ${names[c.runs['1.0'].verdict]}`);
     await expect(row).toContainText(`v1.1 ${names[c.runs['1.1'].verdict]}`);
   }
-  await expect(page.getByTestId('defect')).toHaveCount(results.cases.filter((c) => c.runs['1.0'].verdict === 'defect').length);
+  // 방법마다 적은 기대와 실제가 기록과 같다.
+  for (const method of results.methods) {
+    const card = page.getByTestId('method').filter({ hasText: method.issue });
+    for (const { name, expected, actual } of method.tries) {
+      const row = card.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+      await expect(row.getByRole('cell')).toHaveText([expected, `${actual['1.0'] === expected ? '✓' : '✕'} ${actual['1.0']}`]);
+    }
+  }
 });
 
 test('안내가 스스로 넘어가고, 멈추고, 단계를 옮길 수 있다', async ({ page }) => {
   await openSite(page);
   const current = tour(page).locator('[aria-current="step"]');
-  await expect(current).toContainText('환경');
-  await expect(current, '손대지 않아도 다음 단계로 넘어간다').toContainText('TC 설계', { timeout: 25_000 });
+  await expect(current).toContainText('한도');
+  await expect(current, '손대지 않아도 다음 단계로 넘어간다').toContainText('계산', { timeout: 25_000 });
 
   await tour(page).getByRole('button', { name: '일시정지' }).click();
   await tour(page).getByRole('button', { name: '판정' }).click();
   await expect(current).toContainText('판정');
-  await expect(tour(page).getByRole('heading', { level: 2 })).toHaveText('실패했다고 바로 결함이라 하지 않아요');
+  await expect(tour(page).getByRole('heading', { level: 2 })).toHaveText('실패를 재현하고 나눠 보면 결함과 환경 문제를 구분할 수 있어요');
   await page.waitForTimeout(8_000);
   await expect(current, '멈춘 동안에는 넘어가지 않는다').toContainText('판정');
 });
@@ -59,13 +66,13 @@ for (const width of [390, 1280]) {
     const shoot = async (name: string, fullPage = false) =>
       testInfo.attach(name, { path: await capture(page, testInfo.outputPath(`${name}.jpg`), fullPage), contentType: 'image/jpeg' });
 
-    for (const [i, name] of ['환경', 'TC 설계', '자동 실행', '판정', '재검증'].entries()) {
+    for (const [i, name] of ['한도', '계산', '조합', '판정', '재검증'].entries()) {
       await tour(page).getByRole('button', { name }).click();
       await page.waitForLoadState('networkidle');
       expect(await overflow(), name).toBeLessThanOrEqual(0);
       await shoot(`${width}-step${i + 1}`);
     }
-    await page.getByTestId('defect').first().locator('summary').click();
+    await page.getByTestId('method').first().locator('summary').click();
     await shoot(`${width}-all`, true);
     await page.locator('details').evaluateAll((all) => all.forEach((d) => d.setAttribute('open', '')));
     expect(await overflow(), '근거를 모두 펼침').toBeLessThanOrEqual(0);

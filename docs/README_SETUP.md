@@ -8,7 +8,7 @@
 
 | 저장소 파일 | 역할 |
 | --- | --- |
-| `qa/spec.json` | 사양 문장, TC별 심각도·우선순위·영역. 안내 화면과 이슈가 함께 쓴다 |
+| `qa/spec.json` | 사양 문장, 이슈를 찾는 구조(`methods`), TC별 심각도·우선순위·영역. 안내 화면과 이슈가 함께 쓴다 |
 | `qa/planted-defects.json` | v1.0에 심은 결함의 정답표. 판정이 끝난 뒤 채점에만 쓴다 |
 | `scripts/run-qa.mjs` | 두 버전을 차례로 검증하고 결과 파일을 만든다 (`npm run qa`) |
 | `scripts/verdict.mjs` | 결함, 환경 문제, 확인 필요를 가르는 규칙 |

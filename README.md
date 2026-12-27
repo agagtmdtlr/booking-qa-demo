@@ -2,13 +2,13 @@
 
 [![QA E2E](https://github.com/agagtmdtlr/booking-qa-demo/actions/workflows/qa.yml/badge.svg?event=workflow_run)](https://github.com/agagtmdtlr/booking-qa-demo/actions/workflows/qa.yml?query=event%3Aworkflow_run)
 
-네이버 예약의 공개된 이용 규칙을 참고해 가상 예약 서비스를 만들고, **어떤 환경에서 왜 이렇게 자동 검증했는지** 첫 화면에서 단계별로 보여 주는 SW QA 포트폴리오입니다.
+**어떤 구조로 보면 이런 이슈를 탐지할 수 있을까?** 이 질문에 제가 고른 방법을 정리하고, 가상 예약 서비스에 적용한 사례와 결과를 첫 화면에서 단계별로 보여 주는 SW QA 포트폴리오입니다. 서비스는 네이버 예약의 공개된 이용 규칙을 참고해 만들었습니다.
 
 > 네이버와 관계없는 비공식 개인 포트폴리오입니다. 규칙만 참고했고 화면, 로고, 문구는 쓰지 않습니다. 예약과 금액은 모두 가상이고, 데이터는 방문자의 브라우저에만 남습니다.
 
 | 바로 가기 | 주소 |
 | --- | --- |
-| 검증 과정 안내와 결과 | https://agagtmdtlr.github.io/booking-qa-demo/ |
+| 이슈를 찾는 구조와 적용 결과 | https://agagtmdtlr.github.io/booking-qa-demo/ |
 | 스토어 v1.0 (결함이 숨은 버전) | https://agagtmdtlr.github.io/booking-qa-demo/v1.0/ |
 | 스토어 v1.1 (고친 버전) | https://agagtmdtlr.github.io/booking-qa-demo/v1.1/ |
 | 이슈 제보 패널 | https://agagtmdtlr.github.io/booking-qa-demo/v1.0/?qa=1 |
@@ -18,18 +18,24 @@
 
 ![스토어의 상품 목록 화면](docs/images/list.png)
 
-## 왜 이렇게 만들었나
+## 어떤 구조로 어떤 이슈를 찾나
 
-검증 환경에 정답은 없습니다. 이 데모에서는 이렇게 골랐습니다.
+정답은 아니고, 놓치기 쉬운 이슈를 찾으려고 고른 방법입니다.
 
-| 고른 것 | 이유 | 화면에서 보이는 곳 |
-| --- | --- | --- |
-| 매번 새로 만드는 실행 환경 | 컴퓨터마다 결과가 다르면 결함인지 환경 탓인지 알 수 없다 | 1단계 환경 |
-| 예약과 금액에 무게를 둔 TC | 정원, 시간, 금액이 얽혀 있어 하나만 틀려도 손님과 가게가 바로 손해를 본다 | 2단계 TC 설계 |
-| 기능별 모듈 | 바뀐 기능의 파일 하나만 고치면 된다 | 3단계 자동 실행 |
-| 재현한 뒤의 판정 | 한 번의 실패로 결함이라 하지 않고, 환경 문제부터 가려낸다 | 4단계 판정 |
-| 사양, 기대값, 실제값을 함께 남기기 | 디자이너와 개발자가 다시 찾아보지 않고 원인을 볼 수 있다 | 결과 목록의 근거 |
-| 같은 TC로 고친 버전 재검증 | 고쳐졌는지, 다른 곳이 망가지지 않았는지 함께 본다 | 5단계 재검증 |
+| 놓치기 쉬운 이슈 | 찾는 구조 | 적용 사례 | v1.0 결과 |
+| --- | --- | --- | --- |
+| 한도를 넘는 순간에만 깨진다 | **경계값 분석**: 한도의 앞, 그 값, 뒤를 화면과 서버에서 나란히 시도 | TC-09 잔여 3명에 2, 3, 4명 예약 | 4명은 거절(409)이어야 하는데 예약됨(201) |
+| 화면과 서버가 똑같이 틀린다 | **독립 계산**: 둘을 서로 비교하지 않고 사양의 식으로 기대값을 따로 계산. 1명과 2명을 나란히 확인 | TC-11 5,000원 쿠폰의 총액 | 1명은 맞고, 2명은 화면과 서버 모두 85,000원이 아닌 80,000원 |
+| 따로는 되는데 함께 쓰면 깨진다 | **조건 조합**: 하나씩 쓴 결과와 함께 쓴 결과를 나란히 비교 | TC-07 카테고리와 검색 | 하나씩은 맞고, 함께 쓰면 1개가 아닌 3개 |
+
+세 가지 모두 그다음은 같습니다.
+
+1. **재현하고 나누기**: 새로 만든 같은 환경에서 두 번 더 돌려 결함, 환경 문제, 확인 필요로 가립니다.
+2. **고친 버전에 다시 적용하기**: 같은 TC를 v1.1에 돌려 고쳐졌는지, 다른 곳이 망가지지 않았는지 봅니다.
+
+**이 구조로 탐지하기 어려운 이슈**도 있습니다. 마지막 한 자리에 여러 명이 동시에 예약하는 문제는 실제 서버가 없어 재현할 수 없고, 사양에 적혀 있지 않은 문제는 놓칠 수 있습니다.
+
+설명은 [`qa/spec.json`](qa/spec.json)의 `methods`에 있습니다. 설명에 적은 시도나 기대값이 실제 테스트와 다르면 결과 파일을 만들 때 멈추므로, 화면의 말과 테스트가 어긋나지 않습니다.
 
 ## 동작 흐름
 
@@ -44,7 +50,7 @@ flowchart LR
   I["수동 검증<br/>?qa=1 이슈 제보 패널"] --> J["내용이 채워진 GitHub 이슈"] --> K["라벨 자동 분류<br/>severity · priority · area"]
 ```
 
-안내 화면의 숫자와 판정은 손으로 적지 않고 이 실행 기록(`qa-results/results.json`)에서 읽습니다. 재생되는 화면은 실시간 실행이 아니라, 같은 작업에서 같은 빌드를 자동으로 조작하며 찍은 것입니다.
+첫 화면의 숫자와 판정은 손으로 적지 않고 이 실행 기록(`qa-results/results.json`)에서 읽습니다. 재생되는 화면은 실시간 실행이 아니라, 같은 작업에서 같은 빌드를 자동으로 조작하며 찍은 것입니다.
 
 ## 판정 규칙
 
@@ -71,11 +77,11 @@ v1.0에는 결함 3건을 **일부러 심었습니다**. 코드가 공개라 완
 | TC-04 | 필터 | 고른 카테고리만 노출 | [e2e/search](tests/e2e/search.spec.ts) |
 | TC-05 | 검색·정렬 | 검색어 포함 상품만 가격 오름차순 | [e2e/search](tests/e2e/search.spec.ts) |
 | TC-06 | 검색 | 결과가 없다는 안내, 에러 없음 | [e2e/search](tests/e2e/search.spec.ts) |
-| TC-07 | 필터+검색 | 두 조건을 동시에 적용 | [e2e/search](tests/e2e/search.spec.ts) |
+| TC-07 | 필터+검색 | 하나씩 쓰면 그 조건만, 함께 쓰면 두 조건을 모두 적용 | [e2e/search](tests/e2e/search.spec.ts) |
 | TC-08 | 예약 | 완료 안내, 정원 1 감소, 내역 반영 | [e2e/booking](tests/e2e/booking.spec.ts) |
-| TC-09 | 정원 경계값 | 화면 차단, API 409 | [e2e/booking](tests/e2e/booking.spec.ts), [api/bookings](tests/api/bookings.spec.ts) |
+| TC-09 | 정원 경계값 | 잔여 3명에 2명과 3명은 예약, 4명은 화면 차단과 API 409 | [e2e/booking](tests/e2e/booking.spec.ts), [api/bookings](tests/api/bookings.spec.ts) |
 | TC-10 | 입력 경계값 | 0명과 과거 날짜 차단 | [e2e/booking](tests/e2e/booking.spec.ts) |
-| TC-11 | 쿠폰 계산 | (단가 × 인원) - 할인액 | [e2e/pricing](tests/e2e/pricing.spec.ts), [api/bookings](tests/api/bookings.spec.ts) |
+| TC-11 | 쿠폰 계산 | 1명과 2명 모두 따로 계산한 (단가 × 인원) - 할인액 | [e2e/pricing](tests/e2e/pricing.spec.ts), [api/bookings](tests/api/bookings.spec.ts) |
 | TC-12 | 쿠폰 예외 | 할인 없음, 사유 안내 | [e2e/pricing](tests/e2e/pricing.spec.ts) |
 | TC-13 | 예약 취소 | 취소 상태, 환불 금액, 정원 복구 | [e2e/booking](tests/e2e/booking.spec.ts), [api/bookings](tests/api/bookings.spec.ts) |
 | TC-14 | 재취소 | 409, 정원 중복 복구 없음 | [api/bookings](tests/api/bookings.spec.ts) |
@@ -173,7 +179,7 @@ GitHub에서는 **Actions > QA E2E (Playwright → GitHub Issues) > Run workflow
 - **격리**: 데이터가 브라우저 컨텍스트마다 따로 있어 테스트끼리 영향을 주지 않고 동시에 돕니다.
 - **버전마다 따로 빌드**: 결함을 주소로 켜고 끄지 않고 v1.0과 v1.1을 각각 빌드합니다. v1.1 파일에는 결함 코드가 남지 않습니다.
 - **기록은 배포 전에**: 배포할 바로 그 빌드를 검증한 기록을 화면에 넣고, 배포한 뒤 실제 주소에서 한 번 더 돌립니다.
-- **경계값 고정**: 모든 상품의 내일 11:00은 잔여 1명, 14:00은 마감입니다. 언제 열어도 같은 조건을 재현할 수 있습니다.
+- **경계값 만들기**: 다른 손님의 예약으로 잔여 정원을 3명에 맞춘 뒤 시도합니다. 내일 14:00은 언제 열어도 마감이라 마감 조건도 바로 재현할 수 있습니다.
 - **배포 후 검증**: 푸시 직후가 아니라 배포가 끝난 뒤에 테스트가 시작되어 이전 버전을 검증하는 일이 없습니다.
 - **결과는 데모 안에서 먼저**: 평가자가 GitHub를 돌아다니지 않아도 첫 화면에서 TC, 결함, 근거를 볼 수 있습니다. GitHub Issues는 등록과 추적에 씁니다.
 
@@ -182,7 +188,7 @@ GitHub에서는 **Actions > QA E2E (Playwright → GitHub Issues) > Run workflow
 ```text
 site/      첫 화면: 단계별 안내와 검증 결과 (React, Vite)
 app/       예약 스토어 (React, Vite) · src/server 가 REST API
-qa/        사양과 분류(spec.json) · 심은 결함 정답표
+qa/        사양, 찾는 구조, 분류(spec.json) · 심은 결함 정답표
 tests/     e2e 화면 · api API · replay 안내에 쓸 장면 촬영 · site 안내 화면 확인 · features 기능별 모듈 · helpers
 scripts/   run-qa 두 버전 실행 · verdict 판정 · results 결과 파일 · report-to-github 이슈 등록 · serve-pages 로컬 서버
 docs/      사양과 TC · 설정 가이드 · 결함 리포트(정답)
