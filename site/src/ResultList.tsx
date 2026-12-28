@@ -2,6 +2,7 @@ import {
   REPO, VERDICT_NAMES, asset, countOf, defectsOf, formatDuration, formatTime,
   type CaseRecord, type Method, type Results, type TestRecord, type Verdict,
 } from './data.ts';
+import { ProofCard } from './ProofCard.tsx';
 import { TryTable } from './stages.tsx';
 
 const SEVERITY = { critical: '심각', major: '중요', minor: '경미' };
@@ -38,6 +39,8 @@ export function ResultList({ results }: { results: Results }) {
       </ul>
       {others.length > 0 && <p className="lead">그 밖에 찾은 결함: {others.map((c) => `${c.id} ${c.title}`).join(', ')}</p>}
 
+      <ProofCard proof={results.proof} />
+
       <p className="limits">
         <b>이 구조로 탐지하기 어려운 이슈</b> 마지막 한 자리에 여러 명이 동시에 예약하는 문제는 실제 서버가 없어 여기서 재현할 수 없어요. 사양에 적혀 있지 않은 문제도 이 방법만으로는 놓칠 수 있어요.
       </p>
@@ -65,7 +68,7 @@ export function ResultList({ results }: { results: Results }) {
       </table>
 
       <h3>수행한 TC {results.cases.length}건</h3>
-      <p className="lead">누르면 근거 사양과 수행한 동작이 나와요.</p>
+      <p className="lead">누르면 근거 사양과 수행한 동작이 나와요. 따로 표시하지 않은 TC는 AI 에이전트가 작성했어요.</p>
       {Object.entries(results.features).map(([key, name]) => (
         <div key={key} className="group">
           <h4>{name}</h4>
@@ -75,7 +78,7 @@ export function ResultList({ results }: { results: Results }) {
                 <details>
                   <summary>
                     <span className="id">{c.id}</span>
-                    <span className="title">{c.title}</span>
+                    <span className="title">{c.title}{c.author && <span className="tag">{c.author}</span>}</span>
                     <span className="marks">
                       <span><small>v1.0</small> <Badge verdict={c.runs['1.0'].verdict} /></span>
                       <span><small>v1.1</small> <Badge verdict={c.runs['1.1'].verdict} /></span>

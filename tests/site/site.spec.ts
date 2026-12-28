@@ -34,6 +34,23 @@ test('결과 목록이 실행 기록과 같다', async ({ page }) => {
   }
 });
 
+test('취소 규칙 표가 실행 기록과 같고, 코드는 접혀 있다가 쓴 그대로 열린다', async ({ page }) => {
+  const { proof } = await openSite(page);
+  const section = page.getByRole('region', { name: '직접 고른 테스트가 정말 결함을 잡는지 확인했어요' });
+  await expect(section.getByTestId('proof')).toHaveCount(proof.cases.length);
+  for (const c of proof.cases) {
+    const row = section.getByTestId('proof').filter({ has: page.getByRole('rowheader', { name: `${c.days}일 전`, exact: true }) });
+    const shown = (actual: string | null) => `${actual === c.expected ? '✓' : '✕'} ${actual}`;
+    await expect(row.getByRole('cell')).toHaveText([c.expected, shown(c.normal), shown(c.altered)]);
+
+    const code = section.locator('details').filter({ hasText: `${c.id} 코드 보기` });
+    await expect(code.locator('pre')).toBeHidden();
+    await code.locator('summary').click();
+    await expect(code.locator('pre')).toHaveText(c.code, { useInnerText: true });
+    await expect(code).toContainText(c.author);
+  }
+});
+
 test('안내가 스스로 넘어가고, 멈추고, 단계를 옮길 수 있다', async ({ page }) => {
   await openSite(page);
   const current = tour(page).locator('[aria-current="step"]');
@@ -72,6 +89,9 @@ for (const width of [390, 1280]) {
       expect(await overflow(), name).toBeLessThanOrEqual(0);
       await shoot(`${width}-step${i + 1}`);
     }
+    const proof = testInfo.outputPath(`${width}-proof.jpg`);
+    await page.locator('.proof').screenshot({ path: proof, type: 'jpeg', quality: 80 });
+    await testInfo.attach(`${width}-proof`, { path: proof, contentType: 'image/jpeg' });
     await page.getByTestId('method').first().locator('summary').click();
     await shoot(`${width}-all`, true);
     await page.locator('details').evaluateAll((all) => all.forEach((d) => d.setAttribute('open', '')));

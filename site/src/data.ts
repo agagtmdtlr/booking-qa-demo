@@ -24,6 +24,8 @@ export interface CaseRecord {
   severity: 'critical' | 'major' | 'minor';
   priority: 'P0' | 'P1' | 'P2';
   risk: string;
+  /** 직접 쓴 TC에만 있다. 없으면 AI 에이전트가 작성했다. */
+  author: string | null;
   runs: Record<Version, { verdict: Verdict; tests: TestRecord[] }>;
 }
 
@@ -48,6 +50,24 @@ export interface Method {
   tries: { name: string; layer: string; expected: string; actual: Record<Version, string | null> }[];
 }
 
+/** 직접 고른 테스트가 정말 결함을 잡는지, 조건을 일부러 바꾼 사본과 비교한 기록 */
+export interface Proof {
+  requirement: string;
+  rule: string;
+  why: string;
+  change: { file: string; from: string; to: string };
+  altered: { ranAt: string; runUrl: string };
+  cases: {
+    id: string;
+    days: number;
+    expected: string;
+    author: string;
+    normal: string | null;
+    altered: string;
+    code: string;
+  }[];
+}
+
 export interface Results {
   ranAt: string;
   commit: string | null;
@@ -56,6 +76,7 @@ export interface Results {
   requirements: Record<string, { text: string; basis: 'reference' | 'own' }>;
   features: Record<string, string>;
   methods: Method[];
+  proof: Proof;
   releases: Record<Version, { tests: number; durationMs: number }>;
   cases: CaseRecord[];
   detection: { planted: number; found: number; missed: string[]; extra: string[] };

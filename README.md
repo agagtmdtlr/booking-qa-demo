@@ -37,6 +37,16 @@
 
 설명은 [`qa/spec.json`](qa/spec.json)의 `methods`에 있습니다. 설명에 적은 시도나 기대값이 실제 테스트와 다르면 결과 파일을 만들 때 멈추므로, 화면의 말과 테스트가 어긋나지 않습니다.
 
+### 직접 고른 테스트가 정말 결함을 잡을까
+
+취소 규칙(이용 3일 전까지 전액, 그 뒤 절반)은 확인할 날짜를 직접 골라 테스트했습니다.
+
+- **고른 이유**: 실수는 규칙이 바뀌는 경계에서 나기 쉬워 3일 전과 그 앞뒤인 4일 전, 2일 전을 골랐습니다. 원래는 5일 전과 1일 전만 확인했습니다.
+- **증거**: 사본의 코드를 일부러 `days >= 3`에서 `days > 3`으로 바꾸고 같은 테스트를 돌렸습니다. 3일 전(TC-21)만 실패했고, 기대는 45,000원, 실제는 22,500원이었습니다. ([실행 기록](https://github.com/agagtmdtlr/booking-qa-demo/actions/runs/52300556159))
+- **작성자**: TC-22(2일 전)와 TC-23(4일 전)은 직접 썼습니다. TC-21(3일 전)은 케이스와 값을 직접 정하고 틀은 AI 에이전트가 만들었습니다. 나머지 TC는 AI 에이전트가 작성했습니다.
+
+기록은 [`qa/cancel-rule.json`](qa/cancel-rule.json)에 있고, 화면에서 펼쳐 보는 코드는 테스트 파일에서 그대로 가져옵니다. PR마다 사본을 다시 만들어 돌리고(`npm run check:cancel-rule`), 기록과 다르면 실패합니다.
+
 ## 동작 흐름
 
 ```mermaid
@@ -91,8 +101,11 @@ v1.0에는 결함 3건을 **일부러 심었습니다**. 코드가 공개라 완
 | TC-18 | 이슈 만들기 | 필수 항목 확인, 모든 항목 포함, 주소 길이 제한 | [e2e/qa-panel](tests/e2e/qa-panel.spec.ts) |
 | TC-19 | 업체 확인 상품 | 확정이 아니라 확인중으로 접수 | [e2e/booking](tests/e2e/booking.spec.ts) |
 | TC-20 | 취소 수수료 | 취소 전에 안내한 금액과 취소 뒤 환불 금액이 같음 | [e2e/booking](tests/e2e/booking.spec.ts) |
+| TC-21 | 이용 3일 전 취소 | 전액 환불 | [e2e/booking](tests/e2e/booking.spec.ts) |
+| TC-22 | 이용 2일 전 취소 | 절반 환불 | [e2e/booking](tests/e2e/booking.spec.ts) |
+| TC-23 | 이용 4일 전 취소 | 전액 환불 | [e2e/booking](tests/e2e/booking.spec.ts) |
 
-TC 20건은 테스트 25개로 구현했습니다. 화면과 API를 따로 확인하는 TC가 4건, 화면 크기 두 가지로 도는 TC가 1건입니다. 사양 문장과의 연결은 [docs/SPEC_AND_TC.md](docs/SPEC_AND_TC.md)에 있습니다.
+TC 23건은 테스트 28개로 구현했습니다. 화면과 API를 따로 확인하는 TC가 4건, 화면 크기 두 가지로 도는 TC가 1건입니다. 사양 문장과의 연결은 [docs/SPEC_AND_TC.md](docs/SPEC_AND_TC.md)에 있습니다.
 
 ## 테스트 코드 구조
 

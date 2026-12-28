@@ -249,6 +249,36 @@
       "area": "booking",
       "reason": "안내한 금액과 실제 환불 금액이 다르면 손님에게 바로 손해가 된다.",
       "impact": "내 예약(`BookingsPage`)의 취소 안내와 `DELETE /api/bookings/:id`의 환불 금액."
+    },
+    "TC-21": {
+      "feature": "booking",
+      "requirement": "REQ-14",
+      "severity": "critical",
+      "priority": "P0",
+      "area": "booking",
+      "author": "케이스와 값은 직접, 틀은 AI 에이전트",
+      "reason": "환불 기준일이 하루만 어긋나도 전액을 받아야 할 손님이 절반만 돌려받는다.",
+      "impact": "환불 금액 계산(`refundFor`)과 `DELETE /api/bookings/:id`의 환불 금액."
+    },
+    "TC-22": {
+      "feature": "booking",
+      "requirement": "REQ-14",
+      "severity": "critical",
+      "priority": "P0",
+      "area": "booking",
+      "author": "직접 작성",
+      "reason": "기준일이 지난 취소를 전액 환불하면 업체가 받을 수수료가 사라진다.",
+      "impact": "환불 금액 계산(`refundFor`)과 `DELETE /api/bookings/:id`의 환불 금액."
+    },
+    "TC-23": {
+      "feature": "booking",
+      "requirement": "REQ-14",
+      "severity": "critical",
+      "priority": "P0",
+      "area": "booking",
+      "author": "직접 작성",
+      "reason": "기준일보다 일찍 취소한 손님에게 수수료를 떼면 바로 손해가 된다.",
+      "impact": "환불 금액 계산(`refundFor`)과 `DELETE /api/bookings/:id`의 환불 금액."
     }
   },
   "methods": [

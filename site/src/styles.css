@@ -122,6 +122,15 @@ h3 + .lead { margin: -6px 0 10px; }
 .methods details { grid-column: 1 / -1; }
 .methods summary { color: var(--brand-dark); font-size: 0.93rem; text-decoration: underline; }
 .after { color: var(--muted); font-size: 0.92rem; }
+.proof { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.proof h3 { margin: 0; }
+.proof code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; }
+.proof dd code { padding: 1px 6px; border-radius: 6px; background: var(--bg); white-space: nowrap; }
+.proof td.ng { background: var(--danger-soft); }
+.proof td.ng, .proof td.ng .mark { color: var(--danger); font-weight: 700; }
+.proof-table td { white-space: nowrap; }
+.proof summary { color: var(--brand-dark); font-size: 0.93rem; }
+.proof pre { margin-top: 8px; padding: 14px 16px; overflow-x: auto; border-radius: 10px; background: var(--bg); font-size: 0.85rem; line-height: 1.6; }
 .limits { margin-top: 16px; padding: 14px 18px; border-left: 4px solid #d9a441; border-radius: 8px; background: var(--amber-soft); font-size: 0.95rem; }
 .limits b { display: block; }
 .setup div { grid-template-columns: 6em minmax(0, 1fr); }
@@ -176,6 +185,9 @@ footer a { margin-right: 8px; }
   .phone { width: 208px; }
   .board { padding: 12px 14px; }
   .methods > li { grid-template-columns: minmax(0, 1fr); padding: 16px 14px; }
+  .proof { padding: 16px 14px; }
+  .proof .facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .proof-table { font-size: 0.86rem; }
   .tries th, .tries td { padding: 7px 6px; }
   .cases summary { grid-template-columns: 3.6em minmax(0, 1fr); padding: 10px 12px; }
   .marks { grid-column: 2; }

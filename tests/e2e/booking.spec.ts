@@ -114,3 +114,51 @@ test('[TC-20] 이용 3일 안에 취소', expected('취소하기 전에 수수�
   await booking.confirmCancel(row);
   await expect(booking.refund(row), '취소한 뒤 환불 금액').toHaveText(`환불 금액 ${won(half)}`);
 });
+
+test('[TC-21] 이용 3일 전 취소', expected('전액 환불된다.'), async ({ booking }) => {
+  // 1. 예약한다
+  await booking.openItem(ITEM.id);
+  await booking.selectSlot({ date: dayAfter(3), time: '18:00' });
+  await booking.submit();
+  await expect(booking.success).toBeVisible();
+
+  // 2. 내 예약에서 취소한다
+  await booking.openHistory();
+  const row = booking.rows.first();
+  await booking.cancel(row);
+
+  // 3. 환불 금액을 확인한다
+  await expect(booking.refund(row)).toHaveText(`환불 금액 ${won(45000)}`);
+});
+
+test('[TC-22] 이용 2일 전 취소', expected('절반 환불된다.'), async ({ booking }) => {
+  // 1. 예약한다
+  await booking.openItem(ITEM.id);
+  await booking.selectSlot({ date: dayAfter(2), time: '18:00' });
+  await booking.submit();
+  await expect(booking.success).toBeVisible();
+
+  // 2. 내 예약에서 취소한다
+  await booking.openHistory();
+  const row = booking.rows.first();
+  await booking.cancel(row);
+
+  // 3. 환불 금액을 확인한다
+  await expect(booking.refund(row)).toHaveText(`환불 금액 ${won(ITEM.price * 0.5)}`);
+});
+
+test('[TC-23] 이용 4일 전 취소', expected('전액 환불된다.'), async ({ booking }) => {
+  // 1. 예약한다
+  await booking.openItem(ITEM.id);
+  await booking.selectSlot({ date: dayAfter(4), time: '18:00' });
+  await booking.submit();
+  await expect(booking.success).toBeVisible();
+
+  // 2. 내 예약에서 취소한다
+  await booking.openHistory();
+  const row = booking.rows.first();
+  await booking.cancel(row);
+
+  // 3. 환불 금액을 확인한다
+  await expect(booking.refund(row)).toHaveText(`환불 금액 ${won(ITEM.price)}`);
+});
