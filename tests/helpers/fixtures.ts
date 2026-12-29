@@ -6,7 +6,7 @@ import { QaPanel } from '../features/qa-panel.ts';
 import { SearchModule } from '../features/search.ts';
 import { ApiClient } from './api.ts';
 import { openApp } from './app.ts';
-import { USER } from './data.ts';
+import { OTHER_USER, USER } from './data.ts';
 
 interface Options {
   /** 테스트를 시작할 때 화면에 로그인해 둘 계정. 기본은 비로그인. 예: test.use({ signedInAs: USER }) */
@@ -23,6 +23,8 @@ interface Fixtures {
   api: ApiClient;
   /** 로그인을 마친 API 클라이언트 */
   memberApi: ApiClient;
+  /** 잔여 정원을 맞춰 둘 때 쓰는 다른 손님. 화면의 로그인과 섞이지 않는다. */
+  otherGuest: ApiClient;
 }
 
 export const test = base.extend<Options & Fixtures>({
@@ -46,6 +48,13 @@ export const test = base.extend<Options & Fixtures>({
     const { status } = await api.login(USER);
     if (status !== 200) throw new Error(`API 로그인 실패: ${status}`);
     await use(api);
+  },
+  otherGuest: async ({ page }, use) => {
+    await openApp(page);
+    const guest = new ApiClient(page);
+    const { status } = await guest.login(OTHER_USER);
+    if (status !== 200) throw new Error(`API 로그인 실패: ${status}`);
+    await use(guest);
   },
 });
 

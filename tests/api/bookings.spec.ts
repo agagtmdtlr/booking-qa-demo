@@ -1,33 +1,45 @@
-import { COUPON, ITEM, oneLeftSlot, openSlot, slotId, soldOutSlot } from '../helpers/data.ts';
+import type { ApiResponse } from '../helpers/api.ts';
+import { COUPON, ITEM, LIMIT, dayAfter, openSlot, slotId, soldOutSlot } from '../helpers/data.ts';
 import { expect, expected, test } from '../helpers/fixtures.ts';
 
 const idOf = ({ date, time }: { date: string; time: string }) => slotId(ITEM.id, date, time);
 
-test('[TC-09] API: 정원을 넘는 예약 요청', expected('잔여 1명 슬롯의 2명 예약과 마감 슬롯 예약에 409를 반환하고 잔여 정원이 그대로다.'), async ({ memberApi: api }) => {
-  const oneLeft = idOf(oneLeftSlot());
-  expect(await api.remaining(ITEM.id, oneLeft), '예약 전 잔여 정원').toBe(1);
-
-  const over = await api.book({ itemId: ITEM.id, slotId: oneLeft, party: 2 });
-  expect.soft(over.status, '잔여 1명 슬롯에 2명을 예약할 때의 상태 코드').toBe(409);
-  expect.soft(await api.remaining(ITEM.id, oneLeft), '거절한 뒤의 잔여 정원').toBe(1);
+test('[TC-09] API: 잔여 정원의 앞, 그 값, 뒤로 예약 요청', expected('잔여 3명일 때 2명과 3명은 201, 4명은 409(CAPACITY_EXCEEDED)이고 거절하면 잔여 정원이 그대로다. 마감 슬롯도 409다.'), async ({ memberApi: api, otherGuest }) => {
+  // 앞의 예약이 다음 시도에 영향을 주지 않게 인원마다 다른 날짜를 쓴다.
+  const tries = [
+    { name: '한도 아래', party: LIMIT - 1, status: 201, left: 1 },
+    { name: '한도', party: LIMIT, status: 201, left: 0 },
+    { name: '한도 위', party: LIMIT + 1, status: 409, left: LIMIT },
+  ];
+  for (const [i, { name, party, status, left }] of tries.entries()) {
+    const slot = idOf({ date: dayAfter(5 + i), time: '18:00' });
+    await otherGuest.leaveSeats(ITEM.id, slot, LIMIT);
+    const res = await api.book({ itemId: ITEM.id, slotId: slot, party });
+    expect.soft(res.status, `${name}(${party}명) 예약의 상태 코드`).toBe(status);
+    // 같은 409라도 중복 예약이 아니라 정원 때문에 거절됐는지 본다.
+    if (res.status === 409) expect.soft((res as ApiResponse).body.error.code, `${name}(${party}명)의 거절 사유`).toBe('CAPACITY_EXCEEDED');
+    expect.soft(await api.remaining(ITEM.id, slot), `${name}(${party}명) 요청 뒤의 잔여 정원`).toBe(left);
+  }
 
   const soldOut = await api.book({ itemId: ITEM.id, slotId: idOf(soldOutSlot()), party: 1 });
   expect.soft(soldOut.status, '마감 슬롯에 1명을 예약할 때의 상태 코드').toBe(409);
 });
 
-test('[TC-11] API: 2명 + 정액/정률 쿠폰 응답 금액', expected('응답의 total이 (단가 × 인원) - 할인액과 같다.'), async ({ memberApi: api }) => {
-  const subtotal = ITEM.price * 2;
+test('[TC-11] API: 1명과 2명의 쿠폰 응답 금액', expected('응답의 total이 사양으로 따로 계산한 (단가 × 인원) - 할인액과 같다.'), async ({ memberApi: api }) => {
   const { date } = openSlot();
-  const cases = [
-    { code: COUPON.fixed.code, time: '11:00', discount: COUPON.fixed.amount },
-    { code: COUPON.percent.code, time: '14:00', discount: subtotal * COUPON.percent.rate },
+  // 기대값은 앱의 계산 코드나 화면 값을 쓰지 않고, 사양의 식으로 여기서 따로 구한다.
+  const tries = [
+    { party: 1, code: COUPON.fixed.code, time: '18:00', discount: COUPON.fixed.amount },
+    { party: 2, code: COUPON.fixed.code, time: '11:00', discount: COUPON.fixed.amount },
+    { party: 2, code: COUPON.percent.code, time: '14:00', discount: ITEM.price * 2 * COUPON.percent.rate },
   ];
-  for (const { code, time, discount } of cases) {
-    const res = await api.book({ itemId: ITEM.id, slotId: slotId(ITEM.id, date, time), party: 2, couponCode: code });
-    expect(res.status, `${code} 예약의 상태 코드`).toBe(201);
-    expect(res.body, `${code} 예약의 인원, 상품 금액, 쿠폰`).toMatchObject({ party: 2, subtotal, couponCode: code });
-    expect.soft(res.body.discount, `${code} 응답의 할인액`).toBe(discount);
-    expect.soft(res.body.total, `${code} 응답의 총액`).toBe(subtotal - discount);
+  for (const { party, code, time, discount } of tries) {
+    const subtotal = ITEM.price * party;
+    const res = await api.book({ itemId: ITEM.id, slotId: slotId(ITEM.id, date, time), party, couponCode: code });
+    expect(res.status, `${party}명 ${code} 예약의 상태 코드`).toBe(201);
+    expect(res.body, `${party}명 ${code} 예약의 인원, 상품 금액, 쿠폰`).toMatchObject({ party, subtotal, couponCode: code });
+    expect.soft(res.body.discount, `${party}명 ${code} 응답의 할인액`).toBe(discount);
+    expect.soft(res.body.total, `${party}명 ${code} 응답의 총액`).toBe(subtotal - discount);
   }
 });
 

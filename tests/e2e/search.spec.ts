@@ -35,12 +35,21 @@ test('[TC-06] 존재하지 않는 키워드 검색', expected('"검색 결과가
   expect(pageErrors, '화면에서 난 오류').toEqual([]);
 });
 
-test('[TC-07] 카테고리 필터 유지 상태에서 키워드 검색', expected('카테고리와 검색어가 동시에(AND) 적용된 결과만 노출된다.'), async ({ search }) => {
+test('[TC-07] 카테고리와 검색을 따로, 함께 쓰기', expected('하나씩 쓰면 그 조건만, 함께 쓰면 두 조건을 모두 만족하는 상품만 나온다.'), async ({ search }) => {
+  const inCategory = ITEMS.filter((item) => item.category === '클래스');
+  const byKeyword = ITEMS.filter((item) => item.name.includes('제주'));
+  const both = inCategory.filter((item) => byKeyword.includes(item));
+
   await search.open();
   await search.selectCategory('클래스');
-  await search.searchFor('제주');
+  await expect.soft(search.cards, '카테고리만 골랐을 때 상품 수').toHaveCount(inCategory.length);
 
-  await expect(search.categoryButton('클래스'), '카테고리 선택 유지').toHaveAttribute('aria-pressed', 'true');
-  await expect(search.names, '노출된 상품').toHaveText(['제주 돌담 도자기 클래스']);
-  await expect(search.categories, '노출된 상품의 카테고리').toHaveText(['클래스']);
+  await search.open();
+  await search.searchFor('제주');
+  await expect.soft(search.cards, '검색만 했을 때 상품 수').toHaveCount(byKeyword.length);
+
+  await search.selectCategory('클래스');
+  await expect.soft(search.categoryButton('클래스'), '카테고리 선택 유지').toHaveAttribute('aria-pressed', 'true');
+  await expect.soft(search.cards, '함께 썼을 때 상품 수').toHaveCount(both.length);
+  await expect.soft(search.names, '함께 썼을 때 노출된 상품').toHaveText(both.map((item) => item.name));
 });

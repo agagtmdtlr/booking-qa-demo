@@ -53,6 +53,15 @@ export class ApiClient {
     return res;
   }
 
+  /** 다른 손님의 예약으로 잔여 정원을 left명에 맞춘다. 검증하는 계정과 다른 계정으로 로그인해 둔 클라이언트에서 부른다. */
+  async leaveSeats(itemId: number, slotId: string, left: number): Promise<void> {
+    await test.step(`다른 손님이 먼저 예약해 잔여 ${left}명을 만든다`, async () => {
+      const party = (await this.remaining(itemId, slotId)) - left;
+      const { status } = await this.book({ itemId, slotId, party });
+      if (status !== 201) throw new Error(`잔여 정원을 맞추지 못했습니다: ${status}`);
+    });
+  }
+
   async remaining(itemId: number, slotId: string): Promise<number> {
     const { body } = await this.request<ItemDetail>('GET', `/items/${itemId}`);
     const slot = body.slots.find((s) => s.id === slotId);

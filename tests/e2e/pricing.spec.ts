@@ -3,21 +3,25 @@ import { expect, expected, test } from '../helpers/fixtures.ts';
 
 test.use({ signedInAs: USER });
 
-test('[TC-11] 2명 + 정액/정률 쿠폰 총액 검증', expected('총액이 (단가 × 인원) - 할인액과 같다. 할인은 예약 1건에 한 번만 적용된다.'), async ({ booking, pricing }) => {
+test('[TC-11] 1명과 2명의 쿠폰 총액', expected('총액이 사양으로 따로 계산한 (단가 × 인원) - 할인액과 같다. 할인은 예약 1건에 한 번만 적용된다.'), async ({ booking, pricing }) => {
+  // 기대값은 앱의 계산 코드나 서버 응답을 쓰지 않고, 사양의 식으로 여기서 따로 구한다.
   const subtotal = ITEM.price * 2;
   await booking.openItem(ITEM.id);
   await booking.selectSlot(openSlot());
+
+  // 1명이면 "한 번"과 "인원수만큼"이 같은 값이라, 2명과 나란히 봐야 차이가 드러난다.
+  await pricing.applyCoupon(COUPON.fixed.code);
+  await expect.soft(pricing.total, '1명, 5,000원 쿠폰의 총액').toHaveText(won(ITEM.price - COUPON.fixed.amount));
+
   await booking.setParty(2);
   await expect(pricing.subtotal, '2명 상품 금액').toHaveText(won(subtotal));
-
-  await pricing.applyCoupon(COUPON.fixed.code);
-  await expect.soft(pricing.discount, '5,000원 쿠폰의 할인액').toHaveText(`-${won(COUPON.fixed.amount)}`);
-  await expect.soft(pricing.total, '5,000원 쿠폰의 총액').toHaveText(won(subtotal - COUPON.fixed.amount));
+  await expect.soft(pricing.discount, '2명, 5,000원 쿠폰의 할인액').toHaveText(`-${won(COUPON.fixed.amount)}`);
+  await expect.soft(pricing.total, '2명, 5,000원 쿠폰의 총액').toHaveText(won(subtotal - COUPON.fixed.amount));
 
   const percentOff = subtotal * COUPON.percent.rate;
   await pricing.applyCoupon(COUPON.percent.code);
-  await expect.soft(pricing.discount, '10% 쿠폰의 할인액').toHaveText(`-${won(percentOff)}`);
-  await expect.soft(pricing.total, '10% 쿠폰의 총액').toHaveText(won(subtotal - percentOff));
+  await expect.soft(pricing.discount, '2명, 10% 쿠폰의 할인액').toHaveText(`-${won(percentOff)}`);
+  await expect.soft(pricing.total, '2명, 10% 쿠폰의 총액').toHaveText(won(subtotal - percentOff));
 
   await booking.submit();
   await expect(booking.success, '예약 완료 안내의 금액').toContainText(won(subtotal - percentOff));

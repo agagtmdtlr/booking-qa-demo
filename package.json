@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "node --test \"scripts/*.test.mjs\"",
     "test:e2e": "playwright test --project=e2e --project=api",
-    "qa": "node scripts/run-qa.mjs"
+    "qa": "node scripts/run-qa.mjs",
+    "check:cancel-rule": "node scripts/check-cancel-rule.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -249,6 +249,137 @@
       "area": "booking",
       "reason": "안내한 금액과 실제 환불 금액이 다르면 손님에게 바로 손해가 된다.",
       "impact": "내 예약(`BookingsPage`)의 취소 안내와 `DELETE /api/bookings/:id`의 환불 금액."
+    },
+    "TC-21": {
+      "feature": "booking",
+      "requirement": "REQ-14",
+      "severity": "critical",
+      "priority": "P0",
+      "area": "booking",
+      "author": "케이스와 값은 직접, 틀은 AI 에이전트",
+      "reason": "환불 기준일이 하루만 어긋나도 전액을 받아야 할 손님이 절반만 돌려받는다.",
+      "impact": "환불 금액 계산(`refundFor`)과 `DELETE /api/bookings/:id`의 환불 금액."
+    },
+    "TC-22": {
+      "feature": "booking",
+      "requirement": "REQ-14",
+      "severity": "critical",
+      "priority": "P0",
+      "area": "booking",
+      "author": "직접 작성",
+      "reason": "기준일이 지난 취소를 전액 환불하면 업체가 받을 수수료가 사라진다.",
+      "impact": "환불 금액 계산(`refundFor`)과 `DELETE /api/bookings/:id`의 환불 금액."
+    },
+    "TC-23": {
+      "feature": "booking",
+      "requirement": "REQ-14",
+      "severity": "critical",
+      "priority": "P0",
+      "area": "booking",
+      "author": "직접 작성",
+      "reason": "기준일보다 일찍 취소한 손님에게 수수료를 떼면 바로 손해가 된다.",
+      "impact": "환불 금액 계산(`refundFor`)과 `DELETE /api/bookings/:id`의 환불 금액."
     }
-  }
+  },
+  "methods": [
+    {
+      "id": "limit",
+      "name": "한도",
+      "case": "TC-09",
+      "answer": "한도의 앞, 그 값, 뒤를 나란히 시도하면 정원을 넘긴 예약을 탐지할 수 있어요",
+      "issue": "한도를 넘는 순간에만 깨지는 이슈",
+      "missed": "자리가 넉넉할 때만 예약해 보면 모두 정상이에요. 한도를 막 넘는 순간에만 드러나요.",
+      "structure": "경계값 분석",
+      "how": "잔여 3명인 시간을 만들고 2명, 3명, 4명을 화면과 서버에서 각각 예약해요.",
+      "tries": [
+        {
+          "name": "한도 아래 2명",
+          "layer": "API",
+          "check": "한도 아래(2명) 예약의 상태 코드",
+          "expected": "201",
+          "format": "status"
+        },
+        {
+          "name": "한도 3명",
+          "layer": "API",
+          "check": "한도(3명) 예약의 상태 코드",
+          "expected": "201",
+          "format": "status"
+        },
+        {
+          "name": "한도 위 4명",
+          "layer": "API",
+          "check": "한도 위(4명) 예약의 상태 코드",
+          "expected": "409",
+          "format": "status"
+        }
+      ]
+    },
+    {
+      "id": "oracle",
+      "name": "계산",
+      "case": "TC-11",
+      "answer": "기대값을 사양에서 따로 계산하면 화면과 서버가 똑같이 틀린 금액을 탐지할 수 있어요",
+      "issue": "화면과 서버가 똑같이 틀리는 이슈",
+      "missed": "화면과 서버를 서로 비교하면 둘 다 틀려도 맞아 보여요. 1명일 때는 금액까지 맞아요.",
+      "structure": "독립 계산",
+      "how": "사양의 계산식으로 기대값을 따로 구하고, 1명과 2명을 나란히 확인해요.",
+      "tries": [
+        {
+          "name": "1명, 화면",
+          "layer": "화면",
+          "check": "1명, 5,000원 쿠폰의 총액",
+          "expected": "40,000원",
+          "format": "won"
+        },
+        {
+          "name": "2명, 화면",
+          "layer": "화면",
+          "check": "2명, 5,000원 쿠폰의 총액",
+          "expected": "85,000원",
+          "format": "won"
+        },
+        {
+          "name": "2명, 서버",
+          "layer": "API",
+          "check": "2명 WELCOME5000 응답의 총액",
+          "expected": "85000",
+          "format": "won"
+        }
+      ]
+    },
+    {
+      "id": "combine",
+      "name": "조합",
+      "case": "TC-07",
+      "answer": "조건을 따로, 또 함께 써 보면 하나씩은 멀쩡한 기능의 충돌을 탐지할 수 있어요",
+      "issue": "따로는 되는데 함께 쓰면 깨지는 이슈",
+      "missed": "필터와 검색을 하나씩 확인하면 모두 통과해요. 두 조건이 겹칠 때만 어긋나요.",
+      "structure": "조건 조합",
+      "how": "카테고리만, 검색만, 둘을 함께 쓴 결과를 나란히 비교해요.",
+      "tries": [
+        {
+          "name": "카테고리만",
+          "layer": "화면",
+          "check": "카테고리만 골랐을 때 상품 수",
+          "expected": "3",
+          "format": "count"
+        },
+        {
+          "name": "검색만",
+          "layer": "화면",
+          "check": "검색만 했을 때 상품 수",
+          "expected": "3",
+          "format": "count"
+        },
+        {
+          "name": "둘을 함께",
+          "layer": "화면",
+          "check": "함께 썼을 때 상품 수",
+          "expected": "1",
+          "format": "count"
+        }
+      ]
+    }
+  ]
 }

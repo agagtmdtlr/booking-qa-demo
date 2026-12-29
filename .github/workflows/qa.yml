@@ -60,6 +60,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # 사본의 조건을 일부러 바꿔, 취소 규칙 테스트가 그 결함을 잡는지 확인한다. 이슈는 등록하지 않는다.
+  cancel-rule:
+    name: 바꾼 사본에서 취소 규칙 테스트 확인
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check:cancel-rule
+
   e2e:
     name: v1.0에서 찾고 v1.1에서 재검증
     # 배포가 건너뛰어졌거나 실패했으면 검증할 대상이 없다.
