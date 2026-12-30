@@ -50,7 +50,7 @@ function slidesFor(results: Results): Slide[] {
       body: (
         <div className="split">
           <div className="words">
-            <h2>실패하면 두 번 더, 고친 뒤에도 다시 돌려요</h2>
+            <h2>실패는 두 번 더 확인하고, 고친{'\u00a0'}뒤에도 다시 돌려요</h2>
             <p>한 번의 실패는 환경 탓일 수 있어, 같은 환경을 새로 만들어 다시 확인해요.</p>
             <dl className="score">
               <div><dt>v1.0 결함을 숨긴 버전</dt><dd><b className="defect">결함 {defects.length}건</b> 통과 {countOf(results, '1.0', 'pass')}건</dd></div>

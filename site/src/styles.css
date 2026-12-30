@@ -44,7 +44,7 @@ h1 { font-size: 2rem; line-height: 1.3; letter-spacing: -0.02em; }
 .button:hover { border-color: var(--brand); }
 .intro p { max-width: 46em; margin-top: 8px; color: var(--muted); }
 .intro .answer { margin: 0; color: var(--ink); font-size: 1.2rem; }
-.about { margin-top: 12px; color: var(--muted); font-size: 0.93rem; }
+.source-note { margin-top: 12px; color: var(--muted); font-size: 0.93rem; }
 
 /* 한눈에 보는 카드: 이슈, 찾은 구조, 기대와 실제 */
 .overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -97,7 +97,7 @@ b.pass { color: var(--brand-dark); }
 @keyframes tap { 0% { transform: scale(1.5); opacity: 0; } 35% { transform: scale(0.85); opacity: 1; } 100% { transform: scale(1.15); opacity: 0.5; } }
 
 .board { width: 100%; padding: 16px 18px; border-radius: 14px; background: var(--bg); font-size: 0.9rem; }
-.board-title { display: flex; flex-wrap: wrap; justify-content: space-between; margin-bottom: 8px; font-weight: 700; }
+.board-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-bottom: 8px; font-weight: 700; }
 .board-title span { font-weight: 400; color: var(--muted); }
 .tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; background: var(--brand-soft); color: var(--brand-dark); font-size: 0.78rem; white-space: nowrap; }
 

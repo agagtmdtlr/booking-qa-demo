@@ -23,7 +23,7 @@ export function App({ results }: { results: Results }) {
           <a className="button" href={`${BASE}slides.html`}>슬라이드로 보기</a>
         </section>
         <Overview results={results} onPick={(step) => setJump({ step })} />
-        <p className="about">네이버 예약의 공개된 이용 규칙만 참고한 비공식 개인 포트폴리오예요. 정답은 아니지만, 제가 고른 방법을 결과와 함께 담았어요.</p>
+        <p className="source-note">네이버 예약의 공개된 이용 규칙만 참고한 비공식 개인 포트폴리오예요. 정답은 아니지만, 제가 고른 방법을 결과와 함께 담았어요.</p>
         <Tour results={results} jump={jump} />
         <ResultList results={results} />
       </main>

@@ -22,6 +22,7 @@
 .split.method { grid-template-columns: minmax(0, 1fr) auto; }
 .split.method h2 { font-size: calc(var(--title) * 0.9); }
 .words { display: grid; gap: 0.8em; }
+.body > .small:first-child { margin-bottom: 0.4em; }
 .body .answer { margin: 0.5em 0 1.3em; font-size: calc(var(--text) * 1.15); }
 .body .overview { gap: 1em; margin-bottom: 1.3em; }
 .body .overview li { gap: 0.6em; padding: 1.1em; border-radius: 0.8em; background: var(--bg); border: 0; }

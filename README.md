@@ -2,7 +2,7 @@
 
 [![QA E2E](https://github.com/agagtmdtlr/booking-qa-demo/actions/workflows/qa.yml/badge.svg?event=workflow_run)](https://github.com/agagtmdtlr/booking-qa-demo/actions/workflows/qa.yml?query=event%3Aworkflow_run)
 
-**어떤 구조로 보면 이런 이슈를 탐지할 수 있을까?** 이 질문에 제가 고른 방법을 정리하고, 가상 예약 서비스에 적용한 사례와 결과를 첫 화면에서 단계별로 보여 주는 SW QA 포트폴리오입니다. 서비스는 네이버 예약의 공개된 이용 규칙을 참고해 만들었습니다.
+**어떤 구조로 보면 이런 이슈를 탐지할 수 있을까?** 이 질문에 제가 고른 방법을 정리하고, 가상 예약 서비스에 적용한 사례와 결과를 첫 화면에서 한눈에 보여 주는 SW QA 포트폴리오입니다. 서비스는 네이버 예약의 공개된 이용 규칙을 참고해 만들었습니다.
 
 > 네이버와 관계없는 비공식 개인 포트폴리오입니다. 규칙만 참고했고 화면, 로고, 문구는 쓰지 않습니다. 예약과 금액은 모두 가상이고, 데이터는 방문자의 브라우저에만 남습니다.
 
