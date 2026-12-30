@@ -27,7 +27,7 @@ export function ResultList({ results }: { results: Results }) {
   return (
     <section id="results" className="results" aria-labelledby="results-title">
       <h2 id="results-title">
-        테스트 {cases.length}건으로 숨긴 결함 {planted}건 {found === planted ? '모두' : `가운데 ${found}건을`} 찾았어요
+        테스트 {cases.length}건을 돌려 숨긴 결함 {planted}건{found === planted ? '을 모두' : ` 가운데 ${found}건을`} 찾았어요
       </h2>
       <p className="lead">
         {fixed === cases.length ? `고친 버전에서는 ${cases.length}건 모두 통과했어요.` : `고친 버전에서는 ${fixed}건이 통과했어요.`}{' '}
