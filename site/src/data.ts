@@ -87,11 +87,22 @@ export const BASE = import.meta.env.BASE_URL;
 export const REPO = 'https://github.com/agagtmdtlr/booking-qa-demo';
 export const asset = (file: string) => `${BASE}qa-results/${file}`;
 
-export async function loadResults(): Promise<Results> {
-  const res = await fetch(asset('results.json'), { cache: 'no-cache' });
-  if (!res.ok) throw new Error(String(res.status));
-  return (await res.json()) as Results;
+/** 실제로 돌아간 테스트의 코드. files는 테스트가 불러 쓰는 파일의 전체 내용이다. */
+export interface TestCode {
+  tests: { case: string; title: string; layer: string; file: string; line: number; code: string; uses: string[] }[];
+  files: Record<string, string>;
 }
+
+async function load<T>(file: string): Promise<T> {
+  const res = await fetch(asset(file), { cache: 'no-cache' });
+  if (!res.ok) throw new Error(String(res.status));
+  return (await res.json()) as T;
+}
+export const loadResults = () => load<Results>('results.json');
+export const loadCode = () => load<TestCode>('code.json');
+/** 돌린 커밋의 파일. 줄 번호가 화면과 같다. */
+export const sourceUrl = (commit: string | null, file: string) => `${REPO}/blob/${commit ?? 'main'}/${file}`;
+export const codePage = (id = '') => `${BASE}code.html${id && `#${id}`}`;
 
 export const VERDICT_NAMES: Record<Verdict, string> = { pass: '통과', defect: '결함', environment: '환경 문제', unsure: '확인 필요' };
 

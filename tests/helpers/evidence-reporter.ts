@@ -34,6 +34,8 @@ export default class EvidenceReporter implements Reporter {
       tests: this.tests.map((test) => ({
         title: test.title,
         layer: test.parent.project()?.name ?? '',
+        file: path.relative(process.cwd(), test.location.file).split(path.sep).join('/'),
+        line: test.location.line,
         expected: test.annotations.find((a) => a.type === 'expected')?.description ?? '',
         attempts: test.results.map((result) => ({
           status: result.status,

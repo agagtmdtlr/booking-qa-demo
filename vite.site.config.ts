@@ -19,6 +19,10 @@ export default defineConfig({
       closeBundle: () => copyFileSync(path.join(outDir, 'index.html'), path.join(outDir, '404.html')),
     },
   ],
-  build: { outDir, emptyOutDir: true },
+  build: {
+    outDir,
+    emptyOutDir: true,
+    rollupOptions: { input: ['index', 'slides', 'code'].map((page) => path.resolve(import.meta.dirname, `site/${page}.html`)) },
+  },
   server: { port: 5173, strictPort: true },
 });

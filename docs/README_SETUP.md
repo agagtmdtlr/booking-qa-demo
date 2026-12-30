@@ -13,7 +13,7 @@
 | `qa/planted-defects.json` | v1.0에 심은 결함의 정답표. 판정이 끝난 뒤 채점에만 쓴다 |
 | `scripts/run-qa.mjs` | 두 버전을 차례로 검증하고 결과 파일을 만든다 (`npm run qa`) |
 | `scripts/verdict.mjs` | 결함, 환경 문제, 확인 필요를 가르는 규칙 |
-| `scripts/results.mjs` | 실행 기록에 판정과 사양을 붙여 `qa-results/results.json`을 만든다 |
+| `scripts/results.mjs` | 실행 기록에 판정과 사양을 붙여 `qa-results/results.json`을 만든다. 돌아간 테스트의 코드는 `qa-results/code.json`에 담는다 |
 | `scripts/report-to-github.mjs` | 결함으로 판정된 TC를 GitHub Issues에 등록 |
 | `scripts/label-manual-issue.mjs` | 제보 본문의 심각도·우선순위·영역을 라벨로 바꾼다 |
 | `.github/workflows/deploy.yml` | 빌드 → 두 버전 검증 → 기록을 넣어 GitHub Pages 배포 |

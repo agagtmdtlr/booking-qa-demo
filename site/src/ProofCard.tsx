@@ -6,6 +6,25 @@ const Value = ({ expected, actual }: { expected: string; actual: string | null }
   return <td className={ok ? undefined : 'ng'}><span className="mark">{ok ? '✓' : '✕'}</span> {actual}</td>;
 };
 
+/** 테스트마다 기대한 금액, 지금 코드와 바꾼 사본의 결과를 나란히 놓은 표 */
+export function ProofTable({ proof }: { proof: Proof }) {
+  return (
+    <table className="tries proof-table">
+      <thead><tr><th scope="col">취소 시점</th><th scope="col">기대 환불</th><th scope="col">지금 코드</th><th scope="col">바꾼 사본</th></tr></thead>
+      <tbody>
+        {proof.cases.map((c) => (
+          <tr key={c.id} data-testid="proof">
+            <th scope="row">{c.days}일 전</th>
+            <td>{c.expected}</td>
+            <Value expected={c.expected} actual={c.normal} />
+            <Value expected={c.expected} actual={c.altered} />
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /** 규칙, 고른 이유, 증거, 코드(접힘) 순서로 보여 준다. */
 export function ProofCard({ proof }: { proof: Proof }) {
   const { rule, why, change, altered, cases } = proof;
@@ -25,19 +44,7 @@ export function ProofCard({ proof }: { proof: Proof }) {
           </dd>
         </div>
       </dl>
-      <table className="tries proof-table">
-        <thead><tr><th scope="col">취소 시점</th><th scope="col">기대 환불</th><th scope="col">지금 코드</th><th scope="col">바꾼 사본</th></tr></thead>
-        <tbody>
-          {cases.map((c) => (
-            <tr key={c.id} data-testid="proof">
-              <th scope="row">{c.days}일 전</th>
-              <td>{c.expected}</td>
-              <Value expected={c.expected} actual={c.normal} />
-              <Value expected={c.expected} actual={c.altered} />
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ProofTable proof={proof} />
       <p className="after">
         바꾼 사본은 {formatTime(altered.ranAt)}에 따로 돌린 기록이에요. 공개된 스토어의 코드는 바꾸지 않았어요. <a href={altered.runUrl}>실행 기록</a>
       </p>

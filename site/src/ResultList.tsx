@@ -1,5 +1,5 @@
 import {
-  REPO, VERDICT_NAMES, asset, countOf, defectsOf, formatDuration, formatTime,
+  REPO, VERDICT_NAMES, asset, codePage, countOf, defectsOf, formatDuration, formatTime,
   type CaseRecord, type Method, type Results, type TestRecord, type Verdict,
 } from './data.ts';
 import { ProofCard } from './ProofCard.tsx';
@@ -131,6 +131,7 @@ function Evidence({ record, results }: { record: CaseRecord; results: Results })
         <div><dt>위험</dt><dd>{SEVERITY[record.severity]}({record.priority}). {record.risk}</dd></div>
       </dl>
       {record.runs['1.0'].tests.map((t) => <TestDetail key={t.layer + t.title} test={t} />)}
+      <p className="links"><a href={codePage(record.id)}>{record.id} 테스트 코드 보기</a></p>
       {defect && (
         <p className="links">
           같은 TC를 v1.1에서 다시 돌린 결과는 <Badge verdict={record.runs['1.1'].verdict} />이에요.{' '}

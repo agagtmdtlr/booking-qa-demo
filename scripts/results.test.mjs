@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyMethods, applyProof } from './results.mjs';
+import { applyMethods, applyProof, collectCode } from './results.mjs';
 
 const method = { case: 'TC-09', tries: [{ name: '한도 위', layer: 'API', check: '상태 코드', expected: '409', format: 'status' }] };
 const run = (ok, extra = {}) => ({
@@ -35,4 +35,18 @@ test('취소 규칙 기록에 이번 실행 결과와 쓴 그대로의 코드를
 test('테스트가 없거나 날짜가 다른 기록은 받지 않는다', () => {
   assert.throws(() => applyProof({ cases: [entry('TC-23', 4, '45,000원')] }, [], source), /테스트가 없습니다/);
   assert.throws(() => applyProof({ cases: [entry('TC-22', 4, '45,000원')] }, [passed('TC-22')], source), /테스트와 다릅니다/);
+});
+
+test('돌아간 테스트의 코드와 불러 쓰는 파일을 모으고, 같은 코드는 한 번만 담는다', () => {
+  const spec = "import { ITEM } from '../helpers/data.ts';\n\nfor (const size of SIZES) {\n  test(`[TC-15] 순회 - ${size}`, async ({ page, booking, memberApi: api }) => {\n    고른다(ITEM.id);\n  });\n}\n";
+  const ran = ['모바일', '데스크톱'].map((size) => ({ title: `[TC-15] 순회 - ${size}`, layer: 'e2e', file: 'a.spec.ts', line: 4 }));
+  const { tests, files } = collectCode(ran, (file) => (file === 'a.spec.ts' ? spec : file));
+  assert.equal(tests.length, 1);
+  assert.deepEqual({ ...tests[0], code: tests[0].code.split('\n') }, {
+    case: 'TC-15', title: '순회', layer: '화면', file: 'a.spec.ts', line: 4,
+    code: ['test(`[TC-15] 순회 - ${size}`, async ({ page, booking, memberApi: api }) => {', '  고른다(ITEM.id);', '});'],
+    uses: ['tests/features/booking.ts', 'tests/helpers/api.ts', 'tests/helpers/data.ts', 'tests/helpers/fixtures.ts'],
+  });
+  assert.deepEqual(Object.keys(files), tests[0].uses);
+  assert.throws(() => collectCode([{ ...ran[0], line: 1 }], () => 'test(async ({ 모름 }) => {\n});'), /적혀 있지 않습니다/);
 });

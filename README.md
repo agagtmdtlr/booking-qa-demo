@@ -9,6 +9,8 @@
 | 바로 가기 | 주소 |
 | --- | --- |
 | 이슈를 찾는 구조와 적용 결과 | https://agagtmdtlr.github.io/booking-qa-demo/ |
+| 슬라이드로 보기 (방향키로 넘기고 PDF로 저장) | https://agagtmdtlr.github.io/booking-qa-demo/slides.html |
+| TC별 테스트 코드 | https://agagtmdtlr.github.io/booking-qa-demo/code.html |
 | 스토어 v1.0 (결함이 숨은 버전) | https://agagtmdtlr.github.io/booking-qa-demo/v1.0/ |
 | 스토어 v1.1 (고친 버전) | https://agagtmdtlr.github.io/booking-qa-demo/v1.1/ |
 | 이슈 제보 패널 | https://agagtmdtlr.github.io/booking-qa-demo/v1.0/?qa=1 |
