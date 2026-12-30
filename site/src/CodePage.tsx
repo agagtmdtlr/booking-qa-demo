@@ -43,7 +43,7 @@ export function CodePage({ results, code }: { results: Results; code: TestCode }
       <main className="code-page">
         <section className="intro">
           <h1>테스트 코드</h1>
-          <p>TC마다 실제로 돌아간 Playwright 코드예요. 화면을 조작하는 코드는 기능별 모듈에 모으고, 무엇이 맞는지는 테스트에 적었어요.</p>
+          <p>테스트 케이스(TC)를 고르면 실제로 돌아간 Playwright 코드가 나와요.</p>
         </section>
 
         <label className="pick">
@@ -98,6 +98,7 @@ export function CodePage({ results, code }: { results: Results; code: TestCode }
           <pre className="command"><code>{`npx playwright test --project=e2e --project=api -g ${id}`}</code></pre>
 
           <h3>이 테스트가 불러 쓰는 코드</h3>
+          <p className="lead">화면을 조작하는 코드는 기능별 모듈에 모았어요.</p>
           {uses.map((file) => (
             <details key={file}>
               <summary>{file.replace('tests/', '')} <span className="role">{ROLES[file]}</span></summary>

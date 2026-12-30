@@ -34,11 +34,15 @@ test('첫 화면의 버튼으로 열고 방향키로 넘긴다', async ({ page }
 
 test('슬라이드의 숫자가 실행 기록과 같다', async ({ page }) => {
   const results = await openSlides(page);
-  for (const method of results.methods) {
+  // 표에는 상태 코드를 빼고 말만 적는다.
+  const plain = (value: string | null) => (value ?? '').replace(/ \(\d{3}\)$/, '');
+  for (const [i, method] of results.methods.entries()) {
+    const hit = method.tries.find((t) => t.actual['1.0'] !== t.expected)!;
+    await expect(page.getByTestId('overview').nth(i).locator('dd')).toHaveText([plain(hit.expected), plain(hit.actual['1.0'])]);
     const slide = page.locator('.slide').filter({ hasText: method.answer });
     for (const { name, expected, actual } of method.tries) {
       const row = slide.locator('tr').filter({ has: page.locator('th', { hasText: new RegExp(`^${name}$`) }) });
-      await expect(row.locator('td')).toHaveText([expected, `${actual['1.0'] === expected ? '✓' : '✕'} ${actual['1.0']}`]);
+      await expect(row.locator('td')).toHaveText([plain(expected), `${actual['1.0'] === expected ? '✓' : '✕'} ${plain(actual['1.0'])}`]);
     }
   }
   const passed = results.cases.filter((c) => c.runs['1.1'].verdict === 'pass').length;

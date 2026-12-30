@@ -12,7 +12,9 @@ async function openSite(page: Page): Promise<Results> {
   return results;
 }
 
-const tour = (page: Page) => page.getByRole('region', { name: '이슈를 찾는 구조 안내' });
+const tour = (page: Page) => page.getByRole('region', { name: '이렇게 찾았어요' });
+/** 화면의 표에는 상태 코드를 빼고 말만 적는다. */
+const plain = (value: string) => value.replace(/ \(\d{3}\)$/, '');
 
 test('결과 목록이 실행 기록과 같다', async ({ page }) => {
   const results = await openSite(page);
@@ -24,19 +26,49 @@ test('결과 목록이 실행 기록과 같다', async ({ page }) => {
     await expect(row).toContainText(`v1.0 ${names[c.runs['1.0'].verdict]}`);
     await expect(row).toContainText(`v1.1 ${names[c.runs['1.1'].verdict]}`);
   }
-  // 방법마다 적은 기대와 실제가 기록과 같다.
-  for (const method of results.methods) {
-    const card = page.getByTestId('method').filter({ hasText: method.issue });
+  // 접힌 기능 줄에도 결함으로 나온 TC와 통과 여부가 그대로 나온다.
+  for (const [key, name] of Object.entries(results.features)) {
+    const row = page.getByTestId('group').filter({ has: page.getByText(name, { exact: true }) }).locator('> summary');
+    const cases = results.cases.filter((c) => c.feature === key);
+    await expect(row).toContainText(`${cases.length}건`);
+    for (const version of ['1.0', '1.1'] as const) {
+      const strip = row.locator('.strip').filter({ hasText: `v${version}` });
+      const wrong = cases.filter((c) => c.runs[version].verdict !== 'pass');
+      await expect(strip.locator('.cell')).toHaveCount(cases.length);
+      await expect(strip.locator('.cell.pass')).toHaveCount(cases.length - wrong.length);
+      await expect(strip.locator('.count')).toHaveText(wrong.map((c) => `${c.id} ${names[c.runs[version].verdict]}`).join(', ') || '모두 통과');
+    }
+  }
+});
+
+test('첫 화면의 카드가 실행 기록과 같고, 누르면 찾은 과정으로 간다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { methods, detection } = await openSite(page);
+  expect(detection.found, '한 줄 요약은 모두 찾았을 때의 말이다').toBe(detection.planted);
+  await expect(page.locator('.answer')).toHaveText(`가상 예약 서비스에 결함 ${detection.planted}건을 숨기고, 구조 ${methods.length}가지로 모두 찾았어요.`);
+
+  for (const [i, method] of methods.entries()) {
+    const card = page.getByTestId('overview').nth(i);
+    const hit = method.tries.find((t) => t.actual['1.0'] !== t.expected)!;
+    await expect(card).toContainText(method.issue);
+    await expect(card).toContainText(method.structure);
+    await expect(card.getByRole('definition')).toHaveText([plain(hit.expected), plain(hit.actual['1.0']!)]);
+
+    await card.getByRole('button', { name: '찾은 과정 보기' }).click();
+    await expect(tour(page).locator('[aria-current="step"]')).toContainText(method.name);
+    await expect(tour(page).getByRole('heading', { level: 3 })).toHaveText(method.answer);
+    await expect(tour(page).getByRole('heading', { level: 3 })).toBeInViewport();
+    // 방법마다 적은 기대와 실제가 기록과 같다.
     for (const { name, expected, actual } of method.tries) {
-      const row = card.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
-      await expect(row.getByRole('cell')).toHaveText([expected, `${actual['1.0'] === expected ? '✓' : '✕'} ${actual['1.0']}`]);
+      const row = tour(page).getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+      await expect(row.getByRole('cell')).toHaveText([plain(expected), `${actual['1.0'] === expected ? '✓' : '✕'} ${plain(actual['1.0']!)}`]);
     }
   }
 });
 
 test('취소 규칙 표가 실행 기록과 같고, 코드는 접혀 있다가 쓴 그대로 열린다', async ({ page }) => {
   const { proof } = await openSite(page);
-  const section = page.getByRole('region', { name: '직접 고른 테스트가 정말 결함을 잡는지 확인했어요' });
+  const section = page.getByRole('region', { name: '직접 고른 테스트가 결함을 잡는지도 확인했어요' });
   await expect(section.getByTestId('proof')).toHaveCount(proof.cases.length);
   for (const c of proof.cases) {
     const row = section.getByTestId('proof').filter({ has: page.getByRole('rowheader', { name: `${c.days}일 전`, exact: true }) });
@@ -60,7 +92,7 @@ test('안내가 스스로 넘어가고, 멈추고, 단계를 옮길 수 있다',
   await tour(page).getByRole('button', { name: '일시정지' }).click();
   await tour(page).getByRole('button', { name: '판정' }).click();
   await expect(current).toContainText('판정');
-  await expect(tour(page).getByRole('heading', { level: 2 })).toHaveText('실패를 재현하고 나눠 보면 결함과 환경 문제를 구분할 수 있어요');
+  await expect(tour(page).getByRole('heading', { level: 3 })).toHaveText('실패하면 두 번 더 돌려 봐요');
   await page.waitForTimeout(8_000);
   await expect(current, '멈춘 동안에는 넘어가지 않는다').toContainText('판정');
 });
@@ -83,17 +115,23 @@ for (const width of [390, 1280]) {
     const shoot = async (name: string, fullPage = false) =>
       testInfo.attach(name, { path: await capture(page, testInfo.outputPath(`${name}.jpg`), fullPage), contentType: 'image/jpeg' });
 
+    await shoot(`${width}-first`);
     for (const [i, name] of ['한도', '계산', '조합', '판정', '재검증'].entries()) {
       await tour(page).getByRole('button', { name }).click();
       await page.waitForLoadState('networkidle');
       expect(await overflow(), name).toBeLessThanOrEqual(0);
+      await tour(page).evaluate((el) => el.scrollIntoView());
       await shoot(`${width}-step${i + 1}`);
     }
     const proof = testInfo.outputPath(`${width}-proof.jpg`);
     await page.locator('.proof').screenshot({ path: proof, type: 'jpeg', quality: 80 });
     await testInfo.attach(`${width}-proof`, { path: proof, contentType: 'image/jpeg' });
-    await page.getByTestId('method').first().locator('summary').click();
     await shoot(`${width}-all`, true);
+    await page.getByTestId('group').first().locator('> summary').click();
+    await expect(page.getByTestId('case').first()).toBeVisible();
+    const group = testInfo.outputPath(`${width}-group.jpg`);
+    await page.locator('.groups').screenshot({ path: group, type: 'jpeg', quality: 80 });
+    await testInfo.attach(`${width}-group`, { path: group, contentType: 'image/jpeg' });
     await page.locator('details').evaluateAll((all) => all.forEach((d) => d.setAttribute('open', '')));
     expect(await overflow(), '근거를 모두 펼침').toBeLessThanOrEqual(0);
     expect(problems).toEqual([]);

@@ -1,4 +1,4 @@
-import { VERDICT_NAMES, asset, defectsOf, type Frame, type Method, type Results, type Version } from './data.ts';
+import { VERDICT_NAMES, asset, defectsOf, plain, type Frame, type Method, type Results, type Version } from './data.ts';
 
 export function Facts({ items }: { items: [string, string][] }) {
   return (
@@ -21,7 +21,7 @@ export function Phone({ frame, label }: { frame: Frame | undefined; label: strin
   );
 }
 
-/** 시도마다 기대와 실제를 나란히 놓은 표. shown보다 뒤의 실제 값은 아직 비워 둔다. */
+/** 시도마다 기대와 실제를 나란히 놓은 표. shown보다 뒤의 실제 값은 아직 가려 둔다. */
 export function TryTable({ method, version = '1.0', shown = method.tries.length }: { method: Method; version?: Version; shown?: number }) {
   return (
     <table className="tries">
@@ -33,10 +33,12 @@ export function TryTable({ method, version = '1.0', shown = method.tries.length 
           return (
             <tr key={name} className={ok ? '' : 'ng'}>
               <th scope="row">{name}</th>
-              <td>{expected}</td>
-              <td className={i < shown ? 'on' : 'later'}>
-                <span className="mark">{ok ? '✓' : '✕'}</span> {value ?? '확인 못 함'}
-              </td>
+              <td>{plain(expected)}</td>
+              {i < shown ? (
+                <td className="on"><span className="mark">{ok ? '✓' : '✕'}</span> {value === null ? '확인 못 함' : plain(value)}</td>
+              ) : (
+                <td className="later">…</td>
+              )}
             </tr>
           );
         })}

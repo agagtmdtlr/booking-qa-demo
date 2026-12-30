@@ -22,6 +22,14 @@
 .split.method { grid-template-columns: minmax(0, 1fr) auto; }
 .split.method h2 { font-size: calc(var(--title) * 0.9); }
 .words { display: grid; gap: 0.8em; }
+.body .answer { margin: 0.5em 0 1.3em; font-size: calc(var(--text) * 1.15); }
+.body .overview { gap: 1em; margin-bottom: 1.3em; }
+.body .overview li { gap: 0.6em; padding: 1.1em; border-radius: 0.8em; background: var(--bg); border: 0; }
+.body .overview h2 { font-size: calc(var(--text) * 1.08); letter-spacing: 0; }
+.body .by { font-size: var(--small); }
+.body .found { padding: 0.8em 1em; border-radius: 0.6em; background: var(--surface); font-size: var(--small); }
+.body .found dt { font-size: 0.9em; }
+.body .found dd { font-size: 1.25em; }
 .body .tries, .body .board, .body .score dt { font-size: var(--small); }
 .body .tries th, .body .tries td { padding: 0.55em 0.7em; }
 .body .tries thead th { font-size: 0.95em; }
@@ -52,7 +60,7 @@
   .body .phone { width: 190px; }
 }
 @media screen and (max-width: 640px) {
-  .split, .split.method { grid-template-columns: minmax(0, 1fr); }
+  .split, .split.method, .body .overview { grid-template-columns: minmax(0, 1fr); }
   .body .phone { justify-self: center; }
   .body .about th { width: 4.6em; }
   .body .about th, .body .about td { padding: 0.6em 0.2em; font-size: 15px; }
