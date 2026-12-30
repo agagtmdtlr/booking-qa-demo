@@ -44,10 +44,59 @@ export function applyMethods(methods, cases) {
   });
 }
 
+/** 테스트 파일의 해당 줄에서 시작하는 test(...) 하나를 그대로 꺼낸다. 끝은 같은 깊이의 "});"이다. */
+export function blockAt(source, line) {
+  const lines = source.split('\n').slice(line - 1);
+  const indent = lines[0].match(/^\s*/)[0];
+  const end = lines.indexOf(`${indent}});`);
+  if (end < 0) throw new Error(`${line}번째 줄에서 시작하는 테스트의 끝을 찾지 못했습니다.`);
+  return lines.slice(0, end + 1).map((text) => text.slice(indent.length)).join('\n');
+}
+
 /** 테스트 파일에서 TC 하나의 코드를 그대로 꺼낸다. */
 export function sourceOf(id, source) {
   const start = source.indexOf(`test('[${id}]`);
-  return start < 0 ? null : source.slice(start, source.indexOf('\n});', start) + 4);
+  return start < 0 ? null : blockAt(source, source.slice(0, start).split('\n').length);
+}
+
+/** 테스트가 받아 쓰는 이름(fixture)과 그 코드가 있는 파일. tests/helpers/fixtures.ts와 같다. */
+const FIXTURES = {
+  page: null,
+  auth: 'tests/features/auth.ts',
+  search: 'tests/features/search.ts',
+  booking: 'tests/features/booking.ts',
+  pricing: 'tests/features/pricing.ts',
+  qaPanel: 'tests/features/qa-panel.ts',
+  api: 'tests/helpers/api.ts',
+  memberApi: 'tests/helpers/api.ts',
+  otherGuest: 'tests/helpers/api.ts',
+};
+
+/** 실제로 돌아간 테스트의 코드와, 그 테스트가 불러 쓰는 파일을 모은다. 테스트 코드 화면이 읽는다. */
+export function collectCode(tests, readSource) {
+  const files = {};
+  const load = (file) => (files[file] ??= readSource(file));
+  const seen = new Set();
+  const list = [];
+  for (const { title, layer, file, line } of tests) {
+    // 화면 크기만 바꿔 여러 번 도는 테스트는 코드가 하나다.
+    if (seen.has(`${file}:${line}`)) continue;
+    seen.add(`${file}:${line}`);
+    const source = readSource(file);
+    const code = blockAt(source, line);
+    const uses = new Set();
+    for (const part of code.match(/async \(\{([^}]*)\}/)?.[1].split(',') ?? []) {
+      const name = part.split(':')[0].trim();
+      if (!(name in FIXTURES)) throw new Error(`${file}: ${name}이 어느 파일의 코드인지 적혀 있지 않습니다.`);
+      if (FIXTURES[name]) uses.add(FIXTURES[name]);
+    }
+    const values = source.match(/import \{([^}]*)\} from '\.\.\/helpers\/data\.ts'/)?.[1].split(',').map((name) => name.trim()) ?? [];
+    if (values.some((name) => new RegExp(`\\b${name}\\b`).test(code))) uses.add('tests/helpers/data.ts');
+    uses.add('tests/helpers/fixtures.ts');
+    uses.forEach(load);
+    list.push({ case: caseId(title), title: plainTitle(title).split(' - ')[0], layer: LAYERS[layer] ?? layer, file, line, code, uses: [...uses] });
+  }
+  return { tests: list, files };
 }
 
 /**
@@ -146,6 +195,8 @@ export function buildResults({ root, out, runUrl }) {
     replays,
   };
   writeFileSync(path.join(out, 'results.json'), JSON.stringify(results));
+  const code = collectCode(runs['1.1'].tests, (file) => readFileSync(path.join(root, file), 'utf8'));
+  writeFileSync(path.join(out, 'code.json'), JSON.stringify(code));
   return results;
 }
 

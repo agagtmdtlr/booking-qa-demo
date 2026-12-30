@@ -1,4 +1,4 @@
-import { BASE, REPO, formatTime, type Results } from './data.ts';
+import { BASE, REPO, codePage, formatTime, type Results } from './data.ts';
 import { ResultList } from './ResultList.tsx';
 import { Tour } from './Tour.tsx';
 
@@ -8,13 +8,15 @@ export function App({ results }: { results: Results }) {
       <header className="top">
         <p className="brand"><img src={`${BASE}favicon.svg`} alt="" width="26" height="26" />하루예약 QA 데모</p>
         <nav aria-label="주요 메뉴">
-          <a href="#results">결과만 보기</a>
-          <a href={REPO}>코드</a>
+          <a href="#results">결과</a>
+          <a href={codePage()}>테스트 코드</a>
+          <a href={REPO}>GitHub</a>
         </nav>
       </header>
       <main>
         <section className="intro">
           <h1>어떤 구조로 보면 이런 이슈를 탐지할 수 있을까?</h1>
+          <a className="button" href={`${BASE}slides.html`}>슬라이드로 보기</a>
           <p>정답은 아니지만 제가 고른 방법이에요. 네이버 예약의 공개된 이용 규칙을 참고한 가상 예약 서비스에 적용하고, 그 결과를 함께 담았어요.</p>
         </section>
         <Tour results={results} />
