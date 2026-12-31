@@ -24,6 +24,7 @@ TC-21~23의 자리는 [`tests/scenarios/cancel.spec.ts`](../tests/scenarios/canc
 | 5. 최종 확인 | `await booking.next()` | `booking.title`, `booking.expectedRefund` |
 | 6. 예약 내역 | `await booking.confirmCancel()` | `booking.status(row)`, `booking.refund(row)` |
 
+- 사전 조건은 따로 만들지 않아도 된다. 휴대폰 크기(Pixel 7)와 한국 시간은 `playwright.config.ts`가 맞추고, 로그인은 이 화면에 없다.
 - 화면에는 이용일이 2일, 3일, 4일 뒤인 45,000원 예약이 하나씩 확정으로 준비되어 있다. 테스트마다 처음 상태에서 시작한다.
 - 환불 금액은 `환불 금액 45,000원`처럼 보인다.
 - 기대값은 앱의 계산을 가져오지 않고 사양을 보고 직접 적는다. 앱이 틀리면 테스트도 같이 틀리지 않게 하려는 것이다.

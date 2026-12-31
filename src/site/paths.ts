@@ -79,7 +79,8 @@ export interface Scenario {
   tc: string;
   bookingId: string;
   title: string;
-  given: string;
+  /** 사전 조건: 이 상태를 갖춘 뒤에 1단계를 시작한다. */
+  given: [string, string][];
   ok: string;
   ng: string;
   steps: Step[];
@@ -88,6 +89,8 @@ export interface Scenario {
 export const DAYS = [4, 3, 2] as const;
 /** 사양이 정한 환불 금액. 앱의 계산을 가져다 쓰면 앱이 틀릴 때 기준도 같이 틀리므로 따로 적는다. */
 export const SPEC_REFUND = { 4: 45_000, 3: 45_000, 2: 22_500 } as const;
+/** 사전 조건을 바꾸면 결과가 달라질 수 있지만 이번에는 보지 않는 것 */
+export const NOT_COVERED = '비로그인, 실제 휴대폰, 아이폰의 사파리는 이번에 보지 않아요.';
 export const DAY_REASON = '규칙이 바뀌는 날의 하루 앞, 그날, 하루 뒤를 골랐어요. 하루만 잘못 세도 이 세 날 중 하나가 틀려요.';
 
 /** 확정된 예약을 며칠 전에 취소하는 시나리오. 화면은 앱과 같은 상태에서 그린다. */
@@ -101,7 +104,13 @@ export function cancelScenario(days: (typeof DAYS)[number]): Scenario {
     ...{ 4: { id: 'SC-02', tc: 'TC-23' }, 3: { id: 'SC-01', tc: 'TC-21' }, 2: { id: 'SC-03', tc: 'TC-22' } }[days],
     bookingId: booking.id,
     title: `확정된 예약을 ${days}일 전에 취소`,
-    given: `${days}일 뒤에 이용하는 ${won(booking.price)} 예약 1건, 상태는 확정`,
+    given: [
+      ['로그인', '로그인한 손님. 작은 화면에는 로그인이 없어서 로그인한 상태로 시작해요'],
+      ['기기', '휴대폰 크기의 웹. 크롬이 Pixel 7을 흉내 내요'],
+      ['예약', `${days}일 뒤 ${booking.time}, ${booking.party}명, ${won(booking.price)} 결제, 상태는 확정`],
+      ['날짜 기준', '한국 시간의 오늘'],
+      ['시작 화면', '예약 내역. 테스트마다 처음 상태로 되돌려요'],
+    ],
     ok: fee ? `${won(refund)}을 돌려줘요` : `${won(refund)}을 모두 돌려줘요`,
     ng: fee
       ? `${won(booking.price)}을 모두 돌려줘요. 업체가 받을 수수료가 사라져요`

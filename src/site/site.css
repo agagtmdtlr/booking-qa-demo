@@ -88,6 +88,12 @@ h3 { font-size: 18px; }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
 #script .head { justify-content: flex-start; }
 .head p { color: var(--muted); font-size: 15px; }
+.given { margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--bg); font-size: 15px; }
+.given h4 { margin: 0 0 6px; font-size: 15px; }
+.given dl { display: grid; gap: 4px; }
+.given dl > div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; }
+.given dt { color: var(--muted); }
+.given p { margin-top: 8px; color: var(--muted); }
 .try { color: var(--dark); font-weight: 600; line-height: 44px; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
 .bar .play { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }

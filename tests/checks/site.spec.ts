@@ -22,6 +22,8 @@ for (const [name, width] of [['PC', 1280], ['휴대폰', 360]] as const) {
     for (const [day, tc] of [['4', 'TC-23'], ['3', 'TC-21'], ['2', 'TC-22']]) {
       await page.locator(`[data-day="${day}"]`).click();
       await expect(page.locator('#script h3')).toHaveText(tc);
+      await expect(page.locator('.given dt')).toHaveText(['로그인', '기기', '예약', '날짜 기준', '시작 화면']);
+      await expect(page.locator('.given')).toContainText(`${day}일 뒤`);
       for (let step = 1; step < 6; step += 1) {
         await expect(page.locator('.shot.on')).toHaveAttribute('data-step', String(step - 1));
         await expect(page.locator('.code .on').first()).toContainText(`// ${step}. `);

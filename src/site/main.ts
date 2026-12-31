@@ -2,7 +2,7 @@ import '../base.css';
 import './site.css';
 import { render, won } from '../app/views.ts';
 import { graph } from './graph.ts';
-import { cancelScenario, DAY_REASON, DAYS, PATHS, SPEC_REFUND, type Basis, type PathId, type Scenario, type Step } from './paths.ts';
+import { cancelScenario, DAY_REASON, DAYS, NOT_COVERED, PATHS, SPEC_REFUND, type Basis, type PathId, type Scenario, type Step } from './paths.ts';
 import { loadResults, scriptOf, type Results } from './scripts.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -106,7 +106,8 @@ function drawScenario(s: Scenario | null): void {
     $('scenario').innerHTML = '<div class="empty"><b>다음 단계에서 만들 화면이에요</b><span>앱에서 화면과 규칙을 확인한 뒤에 만들어요.</span></div>';
     return;
   }
-  $('scenario').innerHTML = `<div class="head"><div><h3>${s.id} ${s.title}</h3><p>전제: ${s.given}</p></div><a class="try" href="app/">작은 화면 직접 눌러 보기</a></div>
+  $('scenario').innerHTML = `<div class="head"><div><h3>${s.id} ${s.title}</h3></div><a class="try" href="app/">작은 화면 직접 눌러 보기</a></div>
+    <div class="given"><h4>사전 조건</h4><dl>${s.given.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl><p>${NOT_COVERED}</p></div>
     <div class="bar"><button type="button" class="play" id="play"></button><button type="button" id="prev">이전</button><button type="button" id="next">다음</button><span id="now" aria-live="polite"></span></div>
     <ol class="flow" id="flow">${s.steps
       .map(

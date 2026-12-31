@@ -19,8 +19,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    // 직접 쓰는 TC
-    { name: 'scenarios', testDir: './tests/scenarios' },
+    // 직접 쓰는 TC. 사전 조건의 기기와 같게 휴대폰 크기로 돌린다.
+    { name: 'scenarios', testDir: './tests/scenarios', use: { ...devices['Pixel 7'] } },
     // 화면 자체의 점검
     { name: 'checks', testDir: './tests/checks' },
   ],
