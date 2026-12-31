@@ -34,16 +34,23 @@ test('사유를 고르지 않으면 넘어가지 않는다', async ({ booking, p
   await expect(booking.title).toHaveText('취소 사유');
 });
 
-test('취소한 예약에는 취소 과정이 다시 열리지 않는다', async ({ booking, page }) => {
+test('취소한 예약은 취소 내역으로 옮겨지고, 취소 과정이 다시 열리지 않는다', async ({ booking, page }) => {
   await page.goto('app/#/3/reason');
   await booking.chooseReason('잘못 예약했어요');
   await booking.next();
   await booking.confirmCancel();
-  await expect(booking.title).toHaveText('예약 내역');
-  await expect(booking.status(booking.row(dayAfter(3)))).toHaveText('취소');
+  await expect(booking.title).toHaveText('취소 내역');
+  const cancelled = booking.row(dayAfter(3));
+  await expect(booking.status(cancelled)).toHaveText('취소');
+  const [, month, day] = dayAfter(0).split('-').map(Number);
+  await expect(booking.cancelledOn(cancelled)).toContainText(`${month}월 ${day}일`);
+  await expect(booking.row(dayAfter(2))).toHaveCount(0);
+
+  await booking.openHistory();
+  await expect(booking.row(dayAfter(3))).toHaveCount(0);
   await expect(booking.status(booking.row(dayAfter(2)))).toHaveText('확정');
 
-  await page.goBack();
+  await page.goto('app/#/3/confirm');
   await expect(booking.title).toHaveText('예약 상세');
   await expect(page.getByRole('link', { name: '예약 취소' })).toHaveCount(0);
 

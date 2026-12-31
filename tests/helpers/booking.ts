@@ -2,7 +2,7 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
 
 /**
  * 작은 화면을 움직이는 조작 모음. 무엇이 맞는지(expect)는 테스트에만 둔다.
- * 화면 순서: 예약 내역 → 예약 상세 → 취소 안내 → 취소 사유 → 최종 확인 → 예약 내역
+ * 화면 순서: 예약 내역 → 예약 상세 → 취소 안내 → 취소 사유 → 최종 확인 → 취소 내역
  */
 export class BookingScreens {
   /** 지금 화면의 제목. 예: '취소 안내' */
@@ -31,7 +31,12 @@ export class BookingScreens {
     await base.step('예약 내역을 연다', () => this.page.goto('app/'));
   }
 
-  /** 이용 날짜로 예약 한 건을 찾는다. 예: booking.row(dayAfter(3)) */
+  /** 취소 내역을 연다. 취소한 예약은 예약 내역에서 빠지고 여기에 모인다. */
+  async openCancelled(): Promise<void> {
+    await base.step('취소 내역을 연다', () => this.page.goto('app/#/cancelled'));
+  }
+
+  /** 지금 열린 내역에서 이용 날짜로 예약 한 건을 찾는다. 예: booking.row(dayAfter(3)) */
   row(useDate: string): Locator {
     return this.page.locator(`[data-testid="booking"][data-use-date="${useDate}"]`);
   }
@@ -44,6 +49,11 @@ export class BookingScreens {
   /** 취소한 뒤에 남는 환불 금액 */
   refund(where: Locator): Locator {
     return where.getByTestId('refund');
+  }
+
+  /** 취소 내역에 남는 취소한 날짜 */
+  cancelledOn(where: Locator): Locator {
+    return where.getByTestId('cancelled-on');
   }
 
   /** 2. 예약을 눌러 상세를 연다. */
@@ -66,7 +76,7 @@ export class BookingScreens {
     await base.step(`사유를 고른다: ${reason}`, () => this.page.getByLabel(reason).check());
   }
 
-  /** 5. 최종 확인에서 취소하기를 누른다. 6. 예약 내역으로 돌아온다. */
+  /** 5. 최종 확인에서 취소하기를 누른다. 6. 취소 내역으로 옮겨 간다. */
   async confirmCancel(): Promise<void> {
     await base.step('취소하기를 누른다', () => this.page.getByRole('button', { name: '취소하기' }).click());
   }

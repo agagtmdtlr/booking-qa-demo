@@ -3,10 +3,10 @@ import { refundFor } from './rules.ts';
 import type { Booking, State } from './store.ts';
 
 /**
- * 작은 화면 6개를 그린다. 앱과 첫 화면의 시나리오가 이 함수를 함께 써서 서로 다른 그림이 되지 않는다.
+ * 작은 화면을 그린다. 앱과 첫 화면의 시나리오가 이 함수를 함께 써서 서로 다른 그림이 되지 않는다.
  * 순서만 네이버 예약을 참고했고, 문구와 모양은 직접 만들었다.
  */
-export type Screen = 'list' | 'detail' | 'guide' | 'reason' | 'confirm';
+export type Screen = 'list' | 'cancelled' | 'detail' | 'guide' | 'reason' | 'confirm';
 
 export const REASONS = ['일정이 바뀌었어요', '다른 곳을 예약했어요', '잘못 예약했어요'];
 
@@ -14,27 +14,31 @@ export const won = (amount: number): string => `${amount.toLocaleString('ko-KR')
 
 const badge = (b: Booking) => `<span class="badge ${b.status}" data-testid="status">${b.status}</span>`;
 const when = (b: Booking, today: string) =>
-  `<p>${formatDate(b.useDate)} ${b.time} · ${b.party}명 <span class="left">${daysBetween(today, b.useDate)}일 뒤</span></p>`;
+  `<p>${formatDate(b.useDate)} ${b.time} · ${b.party}명${b.status === '확정' ? ` <span class="left">${daysBetween(today, b.useDate)}일 뒤</span>` : ''}</p>${
+    b.cancelledOn ? `<p class="cancelled-on" data-testid="cancelled-on">${formatDate(b.cancelledOn)} 취소</p>` : ''
+  }`;
 const refund = (b: Booking) =>
   b.refund === undefined ? '' : `<p class="money" data-testid="refund">환불 금액 <b>${won(b.refund)}</b></p>`;
 const summary = (b: Booking, state: State) => `<div class="row"><strong>${b.name}</strong></div>${when(b, state.today)}`;
+const row = (b: Booking, today: string) =>
+  `<li class="card" data-testid="booking" data-use-date="${b.useDate}">
+    <div class="row"><a href="#/${b.id}">${b.name}</a>${badge(b)}</div>${when(b, today)}${refund(b)}</li>`;
 const back = (href: string, label: string) => `<a class="back" href="${href}">${label}</a>`;
 
 export function render(screen: Screen, state: State, id = '', picked = ''): string {
-  if (screen === 'list') {
-    return `<h1 tabindex="-1">예약 내역</h1><ul class="cards">${state.bookings
-      .map(
-        (b) => `<li class="card" data-testid="booking" data-use-date="${b.useDate}">
-          <div class="row"><a href="#/${b.id}">${b.name}</a>${badge(b)}</div>${when(b, state.today)}${refund(b)}</li>`,
-      )
-      .join('')}</ul>`;
+  if (screen === 'list' || screen === 'cancelled') {
+    const past = screen === 'cancelled';
+    const rows = state.bookings.filter((b) => (b.status === '취소') === past);
+    return `${past ? back('#/', '예약 내역') : ''}<h1 tabindex="-1">${past ? '취소 내역' : '예약 내역'}</h1>${
+      rows.length ? `<ul class="cards">${rows.map((b) => row(b, state.today)).join('')}</ul>` : `<p class="hint">${past ? '취소한 예약이 없어요.' : '다가오는 예약이 없어요.'}</p>`
+    }${past ? '' : '<a class="more" href="#/cancelled">취소 내역 보기</a>'}`;
   }
 
   const b = state.bookings.find((booking) => booking.id === id)!;
   const expected = refundFor(b.price, b.useDate, state.today);
 
   if (screen === 'detail') {
-    return `${back('#/', '예약 내역')}<h1 tabindex="-1">예약 상세</h1><div class="card" data-testid="detail">
+    return `${b.status === '취소' ? back('#/cancelled', '취소 내역') : back('#/', '예약 내역')}<h1 tabindex="-1">예약 상세</h1><div class="card" data-testid="detail">
       <div class="row"><strong>${b.name}</strong>${badge(b)}</div>${when(b, state.today)}
       <p class="money">결제 금액 <b>${won(b.price)}</b></p>${refund(b)}
       ${b.status === '확정' ? `<a class="btn" href="#/${b.id}/guide">예약 취소</a>` : '<p class="hint">취소한 예약은 되돌릴 수 없어요.</p>'}</div>`;

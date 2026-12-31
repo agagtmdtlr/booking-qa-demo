@@ -8,9 +8,10 @@ let state = load();
 /** 예약마다 고른 취소 사유. 이 화면을 떠나면 지워진다. */
 const reasons = new Map<string, string>();
 
-/** 주소가 화면을 정한다: #/ 내역, #/3 상세, #/3/guide 안내, #/3/reason 사유, #/3/confirm 최종 확인 */
+/** 주소가 화면을 정한다: #/ 내역, #/cancelled 취소 내역, #/3 상세, #/3/guide 안내, #/3/reason 사유, #/3/confirm 최종 확인 */
 function route(): { screen: Screen; id: string } {
   const [, id = '', step = ''] = location.hash.split('/');
+  if (id === 'cancelled') return { screen: 'cancelled', id: '' };
   const booking = state.bookings.find((b) => b.id === id);
   if (!booking) return { screen: 'list', id: '' };
   // 이미 취소한 예약은 뒤로 가기로도 취소 과정에 다시 들어갈 수 없다.
@@ -41,7 +42,8 @@ function draw(focus = true): void {
   document.getElementById('cancel')?.addEventListener('click', () => {
     state = cancelBooking(state, id);
     save(state);
-    location.hash = '#/';
+    // 취소한 예약은 예약 내역에서 빠지고 취소 내역으로 옮겨진다.
+    location.hash = '#/cancelled';
   });
 }
 

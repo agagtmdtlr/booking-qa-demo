@@ -11,6 +11,8 @@ export interface Booking {
   status: '확정' | '취소';
   /** 취소한 뒤에만 있다. */
   refund?: number;
+  /** 취소한 날. 취소한 뒤에만 있다. */
+  cancelledOn?: string;
 }
 
 export interface State {
@@ -46,7 +48,7 @@ export function cancelBooking(state: State, id: string): State {
   return {
     ...state,
     bookings: state.bookings.map((b) =>
-      b.id === id && b.status === '확정' ? { ...b, status: '취소', refund: refundFor(b.price, b.useDate, state.today) } : b,
+      b.id === id && b.status === '확정' ? { ...b, status: '취소', refund: refundFor(b.price, b.useDate, state.today), cancelledOn: state.today } : b,
     ),
   };
 }

@@ -25,6 +25,7 @@ export const PATHS: Record<PathId, Path> = {
     specs: [
       ['취소하기 전에 수수료와 환불 금액을 보여 준다', 'public'],
       ['사유를 고르고 마지막에 한 번 더 확인한다', 'public'],
+      ['취소한 예약은 따로 모으고, 취소한 날짜를 보여 준다', 'app'],
       ['취소한 예약은 되돌릴 수 없다', 'public'],
       ['3일 전까지 전액, 그 뒤 절반을 환불한다', 'demo'],
     ],
@@ -52,7 +53,7 @@ export const PATHS: Record<PathId, Path> = {
   done: {
     from: '확정', to: '이용완료', label: ['방문 완료'], tag: '다음 단계',
     ask: ['가게가 눌러야 이용완료로 바뀌나요, 시간이 지나면 바뀌나요?', '이용완료 뒤에 취소 버튼이 사라지나요?'],
-    specs: [['방문한 뒤 이용완료로 바뀐다', 'public']],
+    specs: [['이용한 예약의 상세에 이용완료라고 보인다', 'app'], ['방문한 뒤 이용완료로 바뀐다', 'public']],
   },
   noshow: {
     from: '확정', to: '노쇼', label: ['방문 안 함'], tag: '다음 단계',
@@ -121,7 +122,7 @@ export function cancelScenario(days: (typeof DAYS)[number]): Scenario {
       { ...before, name: '취소 안내', screen: 'guide', mark: 'dl', action: '예약 취소를 누른다', expect: `수수료 ${won(fee)}, 환불 예정 ${won(refund)}을 먼저 알려 준다`, caption: '수수료와 환불 금액이 나와요. 상태는 아직 확정이에요' },
       { ...before, name: '취소 사유', screen: 'reason', picked: REASONS[0], mark: 'label', action: '계속하기를 누르고 사유를 고른다', expect: '사유를 골라야 다음으로 넘어간다', caption: '사유를 하나 골라요' },
       { ...before, name: '최종 확인', screen: 'confirm', mark: '.btn', action: '계속하기를 누른다', expect: '앞의 안내와 같은 금액이 보이고, 상태는 그대로다', caption: '여기까지는 아직 취소되지 않았어요' },
-      { name: '예약 내역', screen: 'list', state: cancelBooking(state, booking.id), status: '취소', mark: '.badge, .money', action: '취소하기를 누른다', expect: `상태 취소, 환불 금액 ${won(refund)}. 다시 취소할 수 없다`, caption: '상태가 취소로 바뀌고 환불 금액이 남아요' },
+      { name: '취소 내역', screen: 'cancelled', state: cancelBooking(state, booking.id), status: '취소', mark: '.badge, .cancelled-on, .money', action: '취소하기를 누른다', expect: `취소 내역으로 옮겨지고 상태 취소, 취소한 날짜, 환불 금액 ${won(refund)}이 보인다. 다시 취소할 수 없다`, caption: '취소 내역으로 옮겨지고 취소한 날짜와 환불 금액이 남아요' },
     ],
   };
 }

@@ -15,7 +15,7 @@ test.fixme('[TC-21] 이용 3일 전 취소: 전액 환불', async ({ booking }) 
 
   // 5. 최종 확인
 
-  // 6. 예약 내역
+  // 6. 취소 내역
 });
 
 test.fixme('[TC-22] 이용 2일 전 취소: 절반 환불', async ({ booking }) => {
@@ -29,7 +29,7 @@ test.fixme('[TC-22] 이용 2일 전 취소: 절반 환불', async ({ booking }) 
 
   // 5. 최종 확인
 
-  // 6. 예약 내역
+  // 6. 취소 내역
 });
 
 test.fixme('[TC-23] 이용 4일 전 취소: 전액 환불', async ({ booking }) => {
@@ -43,5 +43,5 @@ test.fixme('[TC-23] 이용 4일 전 취소: 전액 환불', async ({ booking }) 
 
   // 5. 최종 확인
 
-  // 6. 예약 내역
+  // 6. 취소 내역
 });

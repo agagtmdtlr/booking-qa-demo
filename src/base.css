@@ -41,3 +41,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .phone .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
 .phone .back { justify-self: start; display: inline-flex; align-items: center; gap: .5em; min-height: 2.75em; color: var(--muted); text-decoration: none; }
 .phone .back::before { content: ''; width: .5em; height: .5em; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.phone .cancelled-on { color: var(--red); font-weight: 600; }
+.phone .more { justify-self: start; min-height: 2.75em; line-height: 2.75em; color: var(--dark); font-weight: 600; }
