@@ -2,34 +2,21 @@
   "name": "booking-qa-demo",
   "private": true,
   "type": "module",
-  "description": "가상 예약 스토어 QA 자동화 데모 (Playwright · GitHub Actions · GitHub Issues)",
+  "description": "네이버 예약의 예약 상태 흐름을 분석해 시나리오와 스크립트로 옮긴 QA 데모 (Playwright · GitHub Actions)",
   "engines": {
     "node": ">=20.19"
   },
   "scripts": {
-    "dev": "vite build -c vite.sw.config.ts --mode v1.0 && vite --mode v1.0",
-    "dev:site": "vite -c vite.site.config.ts",
-    "build": "vite build -c vite.site.config.ts && npm run build:v1.0 && npm run build:v1.1",
-    "build:v1.0": "vite build -c vite.sw.config.ts --mode v1.0 && vite build --mode v1.0",
-    "build:v1.1": "vite build -c vite.sw.config.ts --mode v1.1 && vite build --mode v1.1",
-    "serve": "node scripts/serve-pages.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --test \"scripts/*.test.mjs\"",
-    "test:e2e": "playwright test --project=e2e --project=api",
-    "qa": "node scripts/run-qa.mjs",
-    "check:cancel-rule": "node scripts/check-cancel-rule.mjs"
-  },
-  "dependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "test": "playwright test",
+    "results": "node scripts/results.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   }

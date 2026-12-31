@@ -1,0 +1,43 @@
+@import url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css');
+
+:root {
+  --bg: #f7f5f0; --surface: #fff; --ink: #22302c; --muted: #56645f; --line: #dcd8ce;
+  --brand: #1f6f5c; --dark: #17574a; --soft: #e3efea; --red: #a93226; --redsoft: #fbe9e6;
+  --amber: #7a5200; --ambersoft: #fdf1d8; --mark: #f2b84b;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0; color-scheme: light; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere; overflow-x: clip;
+}
+h1, h2, h3, p, ol, ul, dl, dd, pre, fieldset { margin: 0; }
+ol, ul, fieldset { padding: 0; border: 0; list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.badge { flex: none; display: inline-block; padding: 1px 11px; border-radius: 999px; font-size: .875em; font-weight: 700; background: var(--soft); color: var(--dark); }
+.badge.취소 { background: #e6e3db; color: var(--ink); }
+.badge.확인중 { background: var(--ambersoft); color: var(--amber); }
+
+/* 작은 화면. 앱과 첫 화면의 시나리오가 함께 쓴다. 크기는 글자 크기(em)를 따라간다. */
+.phone { display: grid; gap: .75em; align-content: start; background: var(--bg); }
+.phone h1 { font-size: 1.375em; line-height: 1.35; letter-spacing: -.01em; outline: none; }
+.phone .cards { display: grid; gap: .625em; }
+.phone .card { display: grid; gap: .5em; padding: 1em; border: 1px solid var(--line); border-radius: .875em; background: var(--surface); }
+.phone .row { display: flex; justify-content: space-between; align-items: start; gap: .5em; }
+.phone .row a { color: inherit; font-weight: 700; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.phone .left { color: var(--muted); white-space: nowrap; }
+.phone .left::before { content: '· '; }
+.phone dl > div { display: flex; justify-content: space-between; gap: .75em; }
+.phone dd { font-weight: 700; }
+.phone .hint { color: var(--muted); font-size: .9375em; }
+.phone .error { color: var(--red); font-weight: 600; }
+.phone .error:empty { display: none; }
+.phone legend { padding: 0; font-weight: 700; margin-bottom: .25em; }
+.phone label { display: flex; align-items: center; gap: .625em; min-height: 2.75em; cursor: pointer; }
+.phone input { width: 1.25em; height: 1.25em; margin: 0; accent-color: var(--brand); flex: none; }
+.phone .btn { display: grid; place-items: center; min-height: 2.875em; padding: 0 1em; border: 1px solid var(--line); border-radius: .625em; background: var(--surface); color: inherit; font-weight: 600; text-decoration: none; }
+.phone .btn.main { background: var(--brand); border-color: var(--brand); color: #fff; }
+.phone .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.phone .back { justify-self: start; display: inline-flex; align-items: center; gap: .5em; min-height: 2.75em; color: var(--muted); text-decoration: none; }
+.phone .back::before { content: ''; width: .5em; height: .5em; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }

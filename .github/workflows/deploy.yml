@@ -1,28 +1,16 @@
-# main에 올라온 안내 화면과 두 버전의 스토어를 GitHub Pages에 배포한다.
-#   1) 배포할 빌드를 러너에서 띄워 v1.0과 v1.1을 검증하고, 그 기록을 안내 화면에 넣는다.
-#   2) 배포가 끝나면 qa.yml이 이어서 실행되어 "방금 배포한" 주소를 다시 검증한다.
+# main에 올라온 데모를 GitHub Pages에 배포한다.
+#   1) 배포할 빌드를 러너에서 띄워 검증하고, 결과와 날짜를 첫 화면에 넣는다. 하나라도 실패하면 배포하지 않는다.
+#   2) 배포가 끝나면 방금 배포한 주소에서 같은 테스트를 한 번 더 돌린다.
 name: Deploy (GitHub Pages)
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'app/**'
-      - 'site/**'
-      - 'qa/**'
-      - 'tests/**'
-      - 'scripts/**'
-      - '.github/workflows/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '*.config.ts'
-      - 'vite.release.ts'
+    paths-ignore: ['**.md']
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -30,13 +18,17 @@ concurrency:
 
 jobs:
   deploy:
-    name: 빌드 및 배포
-    # 무료 플랜의 비공개 저장소에서는 Pages를 쓸 수 없으므로 공개로 바꾼 뒤부터 배포한다.
-    if: ${{ !github.event.repository.private }}
+    name: 검증하고 배포
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
@@ -46,17 +38,12 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run test:unit
-      - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: 배포할 빌드 검증하고 안내 화면에 기록 넣기
+      - run: npm test
+      - name: 첫 화면에 결과 넣기
         env:
-          BASE_URL: http://localhost:5173/booking-qa-demo/
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          nohup npm run serve > /tmp/serve.log 2>&1 &
-          curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-connrefused --output /dev/null "$BASE_URL"
-          npm run qa
+        run: npm run results
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -73,3 +60,20 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+
+  verify:
+    name: 배포한 주소에서 다시 검증
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.url }}
