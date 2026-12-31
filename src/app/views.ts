@@ -17,12 +17,10 @@ const when = (b: Booking, today: string) =>
   `<p>${formatDate(b.useDate)} ${b.time} · ${b.party}명${b.status === '확정' ? ` <span class="left">${daysBetween(today, b.useDate)}일 뒤</span>` : ''}</p>${
     b.cancelledOn ? `<p class="cancelled-on" data-testid="cancelled-on">${formatDate(b.cancelledOn)} 취소</p>` : ''
   }`;
-const refund = (b: Booking) =>
-  b.refund === undefined ? '' : `<p class="money" data-testid="refund">환불 금액 <b>${won(b.refund)}</b></p>`;
 const summary = (b: Booking, state: State) => `<div class="row"><strong>${b.name}</strong></div>${when(b, state.today)}`;
 const row = (b: Booking, today: string) =>
   `<li class="card" data-testid="booking" data-use-date="${b.useDate}">
-    <div class="row"><a href="#/${b.id}">${b.name}</a>${badge(b)}</div>${when(b, today)}${refund(b)}</li>`;
+    <div class="row"><a href="#/${b.id}">${b.name}</a>${badge(b)}</div>${when(b, today)}</li>`;
 const back = (href: string, label: string) => `<a class="back" href="${href}">${label}</a>`;
 
 export function render(screen: Screen, state: State, id = '', picked = ''): string {
@@ -35,20 +33,23 @@ export function render(screen: Screen, state: State, id = '', picked = ''): stri
   }
 
   const b = state.bookings.find((booking) => booking.id === id)!;
-  const expected = refundFor(b.price, b.useDate, state.today);
+  const expected = refundFor(b.deposit, b.useDate, state.today);
 
   if (screen === 'detail') {
     return `${b.status === '취소' ? back('#/cancelled', '취소 내역') : back('#/', '예약 내역')}<h1 tabindex="-1">예약 상세</h1><div class="card" data-testid="detail">
       <div class="row"><strong>${b.name}</strong>${badge(b)}</div>${when(b, state.today)}
-      <p class="money">결제 금액 <b>${won(b.price)}</b></p>${refund(b)}
+      ${b.reason ? `<p data-testid="reason">취소 사유 <b>${b.reason}</b></p>` : ''}
+      <dl class="money"><div><dt>이용 금액</dt><dd>${won(b.price)}</dd></div>
+      <div><dt>먼저 낸 예약금</dt><dd data-testid="deposit">${won(b.deposit)}</dd></div>
+      ${b.refund === undefined ? '' : `<div class="refund"><dt>환불 금액</dt><dd data-testid="refund">${won(b.refund)}</dd></div>`}</dl>
       ${b.status === '확정' ? `<a class="btn" href="#/${b.id}/guide">예약 취소</a>` : '<p class="hint">취소한 예약은 되돌릴 수 없어요.</p>'}</div>`;
   }
   if (screen === 'guide') {
     return `${back(`#/${b.id}`, '예약 상세')}<h1 tabindex="-1">취소 안내</h1><div class="card">${summary(b, state)}
-      <dl class="money" data-testid="guide"><div><dt>결제 금액</dt><dd>${won(b.price)}</dd></div>
-      <div><dt>취소 수수료</dt><dd data-testid="fee">${won(b.price - expected)}</dd></div>
+      <dl class="money" data-testid="guide"><div><dt>먼저 낸 예약금</dt><dd>${won(b.deposit)}</dd></div>
+      <div><dt>취소 수수료</dt><dd data-testid="fee">${won(b.deposit - expected)}</dd></div>
       <div><dt>환불 예정 금액</dt><dd data-testid="expected-refund">${won(expected)}</dd></div></dl>
-      <p class="hint">이용 3일 전까지는 전액, 그 뒤에는 절반을 돌려줘요.</p>
+      <p class="hint">이용 3일 전까지는 예약금 전액, 그 뒤에는 절반을 돌려줘요.</p>
       <a class="btn main" href="#/${b.id}/reason">계속하기</a></div>`;
   }
   if (screen === 'reason') {

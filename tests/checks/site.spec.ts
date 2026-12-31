@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // AI 에이전트가 만든 첫 화면의 점검
 
 for (const [name, width] of [['PC', 1280], ['휴대폰', 360]] as const) {
-  test(`${name}: 모든 길이 열리고, 취소하는 길은 6단계까지 이어진다`, async ({ page }) => {
+  test(`${name}: 모든 길이 열리고, 취소하는 길은 7단계까지 이어진다`, async ({ page }) => {
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
     page.on('response', (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`));
@@ -24,13 +24,13 @@ for (const [name, width] of [['PC', 1280], ['휴대폰', 360]] as const) {
       await expect(page.locator('#script h3')).toHaveText(tc);
       await expect(page.locator('.given dt')).toHaveText(['로그인', '기기', '예약', '날짜 기준', '시작 화면']);
       await expect(page.locator('.given')).toContainText(`${day}일 뒤`);
-      for (let step = 1; step < 6; step += 1) {
+      for (let step = 1; step < 7; step += 1) {
         await expect(page.locator('.shot.on')).toHaveAttribute('data-step', String(step - 1));
         await expect(page.locator('.code .on').first()).toContainText(`// ${step}. `);
         await page.getByRole('button', { name: '다음', exact: true }).click();
       }
-      await expect(page.locator('#now')).toContainText('6 / 6');
-      await expect(page.locator('#now')).toContainText('확정 → 취소');
+      await expect(page.locator('#now')).toContainText('7 / 7');
+      await expect(page.locator('#now')).toContainText('예약 상태 취소');
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), '가로로 넘친 너비').toBeLessThanOrEqual(0);
     expect(problems).toEqual([]);

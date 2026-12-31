@@ -40,7 +40,7 @@ function draw(focus = true): void {
     location.hash = `#/${id}/confirm`;
   });
   document.getElementById('cancel')?.addEventListener('click', () => {
-    state = cancelBooking(state, id);
+    state = cancelBooking(state, id, reasons.get(id)!);
     save(state);
     // 취소한 예약은 예약 내역에서 빠지고 취소 내역으로 옮겨진다.
     location.hash = '#/cancelled';

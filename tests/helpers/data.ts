@@ -1,7 +1,7 @@
 /** 기대값은 앱의 계산을 가져다 쓰지 않고 테스트에서 따로 구한다. 앱이 틀리면 테스트도 같이 틀리지 않게 하려는 것이다. */
 
-/** 준비된 예약의 결제 금액 */
-export const PRICE = 45000;
+/** 준비된 예약에서 먼저 낸 예약금. 환불의 기준이다. */
+export const DEPOSIT = 10000;
 
 /** 오늘(한국 시간)부터 며칠 뒤의 날짜. 예: dayAfter(3) → '2027-01-04' */
 export function dayAfter(days: number): string {
@@ -10,5 +10,5 @@ export function dayAfter(days: number): string {
   return kst.toISOString().slice(0, 10);
 }
 
-/** 예: won(45000) → '45,000원' */
+/** 예: won(10000) → '10,000원' */
 export const won = (amount: number): string => `${amount.toLocaleString('ko-KR')}원`;

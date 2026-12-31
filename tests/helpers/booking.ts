@@ -2,12 +2,12 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
 
 /**
  * 작은 화면을 움직이는 조작 모음. 무엇이 맞는지(expect)는 테스트에만 둔다.
- * 화면 순서: 예약 내역 → 예약 상세 → 취소 안내 → 취소 사유 → 최종 확인 → 취소 내역
+ * 화면 순서: 예약 내역 → 예약 상세 → 취소 안내 → 취소 사유 → 최종 확인 → 취소 내역 → 취소한 예약 상세
  */
 export class BookingScreens {
   /** 지금 화면의 제목. 예: '취소 안내' */
   readonly title: Locator;
-  /** 예약 상세의 내용 (이름, 상태, 결제 금액) */
+  /** 예약 상세의 내용 (이름, 상태, 예약금, 취소한 뒤에는 사유와 환불 금액) */
   readonly detail: Locator;
   /** 취소 안내의 수수료 */
   readonly fee: Locator;
@@ -46,7 +46,12 @@ export class BookingScreens {
     return where.getByTestId('status');
   }
 
-  /** 취소한 뒤에 남는 환불 금액 */
+  /** 취소한 예약의 상세에 나오는 사유 */
+  reason(where: Locator): Locator {
+    return where.getByTestId('reason');
+  }
+
+  /** 취소한 예약의 상세에 나오는 환불 금액. booking.detail을 넘긴다. */
   refund(where: Locator): Locator {
     return where.getByTestId('refund');
   }
@@ -56,7 +61,7 @@ export class BookingScreens {
     return where.getByTestId('cancelled-on');
   }
 
-  /** 2. 예약을 눌러 상세를 연다. */
+  /** 2, 7. 예약을 눌러 상세를 연다. */
   async openDetail(row: Locator): Promise<void> {
     await base.step('예약을 누른다', () => row.getByRole('link').click());
   }

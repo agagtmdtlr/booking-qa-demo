@@ -3,7 +3,7 @@ import { dayAfter } from '../helpers/data.ts';
 
 // AI 에이전트가 만든 화면이 제대로 움직이는지 보는 점검. 취소 규칙과 금액은 tests/scenarios에서 확인한다.
 
-test('화면 6개가 순서대로 열리고, 마지막에만 취소된다', async ({ booking }) => {
+test('취소하는 화면이 순서대로 열리고, 마지막에만 취소된다', async ({ booking }) => {
   await booking.openHistory();
   const row = booking.row(dayAfter(3));
   await expect(booking.title).toHaveText('예약 내역');
@@ -45,6 +45,10 @@ test('취소한 예약은 취소 내역으로 옮겨지고, 취소 과정이 다
   const [, month, day] = dayAfter(0).split('-').map(Number);
   await expect(booking.cancelledOn(cancelled)).toContainText(`${month}월 ${day}일`);
   await expect(booking.row(dayAfter(2))).toHaveCount(0);
+
+  await booking.openDetail(cancelled);
+  await expect(booking.reason(booking.detail)).toContainText('잘못 예약했어요');
+  await expect(booking.refund(booking.detail)).toBeVisible();
 
   await booking.openHistory();
   await expect(booking.row(dayAfter(3))).toHaveCount(0);

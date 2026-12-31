@@ -27,7 +27,8 @@ export const PATHS: Record<PathId, Path> = {
       ['사유를 고르고 마지막에 한 번 더 확인한다', 'public'],
       ['취소한 예약은 따로 모으고, 취소한 날짜를 보여 준다', 'app'],
       ['취소한 예약은 되돌릴 수 없다', 'public'],
-      ['3일 전까지 전액, 그 뒤 절반을 환불한다', 'demo'],
+      ['환불은 먼저 낸 예약금을 기준으로 하고, 상세에 사유와 함께 보여 준다', 'app'],
+      ['3일 전까지 예약금 전액, 그 뒤 절반을 환불한다', 'demo'],
     ],
   },
   book: {
@@ -88,8 +89,8 @@ export interface Scenario {
 }
 
 export const DAYS = [4, 3, 2] as const;
-/** 사양이 정한 환불 금액. 앱의 계산을 가져다 쓰면 앱이 틀릴 때 기준도 같이 틀리므로 따로 적는다. */
-export const SPEC_REFUND = { 4: 45_000, 3: 45_000, 2: 22_500 } as const;
+/** 사양이 정한 환불 금액. 예약금 10,000원이 기준이다. 앱의 계산을 가져다 쓰면 앱이 틀릴 때 기준도 같이 틀리므로 따로 적는다. */
+export const SPEC_REFUND = { 4: 10_000, 3: 10_000, 2: 5_000 } as const;
 /** 사전 조건을 바꾸면 결과가 달라질 수 있지만 이번에는 보지 않는 것 */
 export const NOT_COVERED = '비로그인, 실제 휴대폰, 아이폰의 사파리는 이번에 보지 않아요.';
 export const DAY_REASON = '규칙이 바뀌는 날의 하루 앞, 그날, 하루 뒤를 골랐어요. 하루만 잘못 세도 이 세 날 중 하나가 틀려요.';
@@ -99,7 +100,8 @@ export function cancelScenario(days: (typeof DAYS)[number]): Scenario {
   const state = initialState();
   const booking = state.bookings.find((b) => daysBetween(state.today, b.useDate) === days)!;
   const refund = SPEC_REFUND[days];
-  const fee = booking.price - refund;
+  const fee = booking.deposit - refund;
+  const cancelled = cancelBooking(state, booking.id, REASONS[0]);
   const before = { state, status: '확정' as const };
   return {
     ...{ 4: { id: 'SC-02', tc: 'TC-23' }, 3: { id: 'SC-01', tc: 'TC-21' }, 2: { id: 'SC-03', tc: 'TC-22' } }[days],
@@ -108,21 +110,22 @@ export function cancelScenario(days: (typeof DAYS)[number]): Scenario {
     given: [
       ['로그인', '로그인한 손님. 작은 화면에는 로그인이 없어서 로그인한 상태로 시작해요'],
       ['기기', '휴대폰 크기의 웹. 크롬이 Pixel 7을 흉내 내요'],
-      ['예약', `${days}일 뒤 ${booking.time}, ${booking.party}명, ${won(booking.price)} 결제, 상태는 확정`],
+      ['예약', `${days}일 뒤 ${booking.time}, ${booking.party}명, ${won(booking.price)}짜리. 예약금 ${won(booking.deposit)}을 먼저 냈고 상태는 확정`],
       ['날짜 기준', '한국 시간의 오늘'],
       ['시작 화면', '예약 내역. 테스트마다 처음 상태로 되돌려요'],
     ],
-    ok: fee ? `${won(refund)}을 돌려줘요` : `${won(refund)}을 모두 돌려줘요`,
+    ok: fee ? `예약금의 절반인 ${won(refund)}을 돌려줘요` : `예약금 ${won(refund)}을 모두 돌려줘요`,
     ng: fee
-      ? `${won(booking.price)}을 모두 돌려줘요. 업체가 받을 수수료가 사라져요`
-      : `${won(booking.price / 2)}만 돌려줘요. 손님이 절반을 잃어요`,
+      ? `${won(booking.deposit)}을 모두 돌려줘요. 업체가 받을 수수료가 사라져요`
+      : `${won(booking.deposit / 2)}만 돌려줘요. 손님이 절반을 잃어요`,
     steps: [
       { ...before, name: '예약 내역', screen: 'list', mark: '.badge', action: '예약 내역을 연다', expect: '예약 이름, 날짜, 상태 확정이 보인다', caption: '다가오는 예약이 확정으로 보여요' },
-      { ...before, name: '예약 상세', screen: 'detail', mark: '.btn', action: '그 예약을 누른다', expect: `누른 예약의 상세와 결제 금액 ${won(booking.price)}이 보인다`, caption: '금액과 취소 버튼이 나타나요' },
+      { ...before, name: '예약 상세', screen: 'detail', mark: '.btn', action: '그 예약을 누른다', expect: `누른 예약의 상세와 예약금 ${won(booking.deposit)}이 보인다`, caption: '예약금과 취소 버튼이 나타나요' },
       { ...before, name: '취소 안내', screen: 'guide', mark: 'dl', action: '예약 취소를 누른다', expect: `수수료 ${won(fee)}, 환불 예정 ${won(refund)}을 먼저 알려 준다`, caption: '수수료와 환불 금액이 나와요. 상태는 아직 확정이에요' },
       { ...before, name: '취소 사유', screen: 'reason', picked: REASONS[0], mark: 'label', action: '계속하기를 누르고 사유를 고른다', expect: '사유를 골라야 다음으로 넘어간다', caption: '사유를 하나 골라요' },
       { ...before, name: '최종 확인', screen: 'confirm', mark: '.btn', action: '계속하기를 누른다', expect: '앞의 안내와 같은 금액이 보이고, 상태는 그대로다', caption: '여기까지는 아직 취소되지 않았어요' },
-      { name: '취소 내역', screen: 'cancelled', state: cancelBooking(state, booking.id), status: '취소', mark: '.badge, .cancelled-on, .money', action: '취소하기를 누른다', expect: `취소 내역으로 옮겨지고 상태 취소, 취소한 날짜, 환불 금액 ${won(refund)}이 보인다. 다시 취소할 수 없다`, caption: '취소 내역으로 옮겨지고 취소한 날짜와 환불 금액이 남아요' },
+      { name: '취소 내역', screen: 'cancelled', state: cancelled, status: '취소', mark: '.badge, .cancelled-on', action: '취소하기를 누른다', expect: '예약 내역에서 빠지고, 상태 취소와 취소한 날짜가 보인다', caption: '취소 내역으로 옮겨지고 취소한 날짜가 남아요' },
+      { name: '취소한 예약 상세', screen: 'detail', state: cancelled, status: '취소', mark: '.refund, [data-testid="reason"]', action: '취소한 예약을 누른다', expect: `취소 사유와 환불 금액 ${won(refund)}이 보이고, 다시 취소할 수 없다`, caption: '고른 사유와 환불 금액이 나와요' },
     ],
   };
 }

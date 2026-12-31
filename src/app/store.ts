@@ -7,10 +7,15 @@ export interface Booking {
   useDate: string;
   time: string;
   party: number;
+  /** 이용 금액. 예약금을 뺀 나머지는 매장에서 낸다. */
   price: number;
+  /** 예약할 때 먼저 낸 돈. 환불은 이 금액을 기준으로 한다. */
+  deposit: number;
   status: '확정' | '취소';
   /** 취소한 뒤에만 있다. */
   refund?: number;
+  /** 고른 취소 사유. 취소한 뒤에만 있다. */
+  reason?: string;
   /** 취소한 날. 취소한 뒤에만 있다. */
   cancelledOn?: string;
 }
@@ -28,6 +33,7 @@ const sample = (today: string, days: number, name: string): Booking => ({
   time: '18:00',
   party: 1,
   price: 45_000,
+  deposit: 10_000,
   status: '확정',
 });
 
@@ -44,11 +50,11 @@ export function initialState(today: string = kstToday()): State {
 }
 
 /** 확정된 예약만 취소한다. 이미 취소한 예약에는 아무 일도 하지 않는다. */
-export function cancelBooking(state: State, id: string): State {
+export function cancelBooking(state: State, id: string, reason: string): State {
   return {
     ...state,
     bookings: state.bookings.map((b) =>
-      b.id === id && b.status === '확정' ? { ...b, status: '취소', refund: refundFor(b.price, b.useDate, state.today), cancelledOn: state.today } : b,
+      b.id === id && b.status === '확정' ? { ...b, status: '취소', refund: refundFor(b.deposit, b.useDate, state.today), reason, cancelledOn: state.today } : b,
     ),
   };
 }
