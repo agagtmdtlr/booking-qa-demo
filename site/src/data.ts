@@ -44,6 +44,8 @@ export interface Method {
   case: string;
   answer: string;
   issue: string;
+  /** 결함이 드러난 시도를 한 줄로 적은 말 */
+  example: string;
   missed: string;
   structure: string;
   how: string;
@@ -118,3 +120,15 @@ export const formatDuration = (ms: number) => {
   const seconds = Math.round(ms / 1000);
   return seconds < 60 ? `${seconds}초` : `${Math.floor(seconds / 60)}분 ${seconds % 60}초`;
 };
+
+/** 표에는 말만 적는다. 상태 코드는 TC의 근거에 그대로 나온다. */
+export const plain = (value: string) => value.replace(/ \(\d{3}\)$/, '');
+
+/** 기대와 다르게 나온 첫 시도 */
+export const hitOf = (method: Method, version: Version = '1.0') => method.tries.find((t) => t.actual[version] !== t.expected);
+
+/** 심은 결함을 얼마나 찾았는지 한 문장으로 */
+export function headline({ detection: { planted, found, extra }, methods }: Results): string {
+  const all = found === planted && extra.length === 0;
+  return `가상 예약 서비스에 결함 ${planted}건을 숨기고, 구조 ${methods.length}가지로 ${all ? '모두' : `${found}건을`} 찾았어요.`;
+}

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { countOf, defectsOf, formatTime, type Results } from './data.ts';
+import { codePage, countOf, defectsOf, formatTime, type Results } from './data.ts';
 import { Facts, Phone, SortBoard, TryTable } from './stages.tsx';
 
 interface Step {
   name: string;
+  /** 제목 위에 작게 적는 말 */
+  topic: string;
   title: string;
   why: string;
   /** 장면 수와 한 장면에 머무는 시간(ms) */
@@ -27,6 +29,7 @@ function stepsFor(results: Results): Step[] {
     const frames = replays['1.0'][method.case] ?? [];
     return {
       name: method.name,
+      topic: method.issue,
       title: method.answer,
       why: method.missed,
       ticks: Math.max(frames.length, 1),
@@ -35,6 +38,7 @@ function stepsFor(results: Results): Step[] {
         <>
           <p className="how"><b>{method.structure}</b> {method.how}</p>
           <TryTable method={method} shown={frames[tick]?.tried} />
+          <a className="more" href={codePage(method.case)}>{method.case} 테스트 코드 보기</a>
         </>
       ),
       stage: (tick) => <Phone frame={frames[tick]} label={`v1.0 ${method.case}`} />,
@@ -45,8 +49,9 @@ function stepsFor(results: Results): Step[] {
     ...applied,
     {
       name: '판정',
-      title: '실패를 재현하고 나눠 보면 결함과 환경 문제를 구분할 수 있어요',
-      why: '한 번 실패했다고 결함이라 하면 환경 탓인 문제까지 섞여요. 그래서 매번 새로 만든 같은 환경에서 두 번 더 돌려 봐요.',
+      topic: '실패가 정말 결함인지 가리기',
+      title: '실패하면 두 번 더 돌려 봐요',
+      why: '한 번의 실패는 환경 탓일 수 있어요. 매번 똑같은 환경을 새로 만들어 다시 돌려요.',
       ticks: Math.max(defects.length, 1),
       pace: 1600,
       body: () => (
@@ -61,17 +66,18 @@ function stepsFor(results: Results): Step[] {
     },
     {
       name: '재검증',
-      title: '고친 버전에 같은 구조를 다시 적용하면 수정됐는지 확인할 수 있어요',
-      why: '이슈를 찾은 바로 그 TC가 통과하는지, 다른 곳이 망가지지 않았는지까지 함께 봐요.',
+      topic: '정말 고쳐졌는지 보기',
+      title: '고친 버전에 같은 테스트를 다시 돌려요',
+      why: '이슈가 고쳐졌는지, 다른 곳이 망가지지 않았는지 함께 봐요.',
       ticks: methods.length,
       pace: 3600,
       body: () => (
         <>
           <dl className="score">
-            <div><dt>v1.0</dt><dd><b className="defect">결함 {defects.length}건</b> 통과 {countOf(results, '1.0', 'pass')}건</dd></div>
-            <div><dt>v1.1</dt><dd><b className="pass">통과 {passed}건</b> {passed === total ? '모두 고쳐짐' : `남은 문제 ${total - passed}건`}</dd></div>
+            <div><dt>v1.0 결함을 숨긴 버전</dt><dd><b className="defect">결함 {defects.length}건</b> 통과 {countOf(results, '1.0', 'pass')}건</dd></div>
+            <div><dt>v1.1 고친 버전</dt><dd><b className="pass">통과 {passed}건</b> {passed === total ? '모두 고쳐짐' : `남은 문제 ${total - passed}건`}</dd></div>
           </dl>
-          <a className="more" href="#results">방법별 결과와 TC {total}건의 근거 보기</a>
+          <a className="more" href="#results">테스트 {total}건의 결과 보기</a>
         </>
       ),
       stage: (tick) => {
@@ -87,7 +93,8 @@ function stepsFor(results: Results): Step[] {
   ];
 }
 
-export function Tour({ results }: { results: Results }) {
+/** jump가 바뀌면 그 단계로 옮기고 안내가 보이게 화면을 내린다. */
+export function Tour({ results, jump }: { results: Results; jump: { step: number } | null }) {
   const [steps] = useState(() => stepsFor(results));
   const [playing, setPlaying] = useState(() => !reducedMotion());
   const [step, setStep] = useState(0);
@@ -125,6 +132,14 @@ export function Tour({ results }: { results: Results }) {
     setTick(playing ? 0 : steps[next].ticks - 1);
   };
 
+  useEffect(() => {
+    if (!jump) return;
+    setStep(jump.step);
+    setTick(reducedMotion() ? steps[jump.step].ticks - 1 : 0);
+    setPlaying(!reducedMotion());
+    ref.current!.scrollIntoView();
+  }, [jump, steps]);
+
   const toggle = () => {
     if (!playing && finished) {
       setStep(0);
@@ -137,7 +152,9 @@ export function Tour({ results }: { results: Results }) {
   };
 
   return (
-    <section className="tour" aria-label="이슈를 찾는 구조 안내" ref={ref}>
+    <section className="process" aria-labelledby="tour-title" ref={ref}>
+      <h2 id="tour-title">이렇게 찾았어요</h2>
+      <div className="tour">
       <ol className="steps">
         {steps.map(({ name }, i) => (
           <li key={name}>
@@ -157,13 +174,14 @@ export function Tour({ results }: { results: Results }) {
       </div>
       {/* 넓은 화면에서는 단계마다 글 길이가 달라도 아래 내용이 밀리지 않게 모두 같은 칸에 겹쳐 둔다. */}
       <div className="panels">
-        {steps.map(({ name, title, why, ticks, body, stage }, i) => {
+        {steps.map(({ name, topic, title, why, ticks, body, stage }, i) => {
           const active = i === step;
           const at = active ? tick : ticks - 1;
           return (
             <article key={name} className={active ? 'panel active' : 'panel'} aria-hidden={!active} inert={!active}>
               <div className="text">
-                <h2>{title}</h2>
+                <p className="topic">{topic}</p>
+                <h3>{title}</h3>
                 <p className="why">{why}</p>
                 {body(at)}
               </div>
@@ -173,9 +191,8 @@ export function Tour({ results }: { results: Results }) {
         })}
       </div>
 
-      <p className="note">
-        지금 돌아가는 테스트가 아니라 {formatTime(results.ranAt)}에 실행한 기록이에요. 화면은 같은 빌드를 자동으로 조작하며 찍었고, v1.0의 결함은 일부러 심어 둔 거예요.
-      </p>
+      <p className="note">{formatTime(results.ranAt)}에 돌린 기록을 다시 보여 주는 화면이에요.</p>
+      </div>
     </section>
   );
 }

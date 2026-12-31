@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BASE, REPO, countOf, defectsOf, formatTime, type Method, type Results } from './data.ts';
+import { BASE, REPO, countOf, defectsOf, formatTime, headline, type Method, type Results } from './data.ts';
+import { Overview } from './Overview.tsx';
 import { ProofTable } from './ProofCard.tsx';
 import { Phone, SortBoard, TryTable } from './stages.tsx';
 
@@ -32,20 +33,15 @@ function slidesFor(results: Results): Slide[] {
 
   return [
     {
-      name: '질문',
+      name: '한눈에',
       body: (
-        <div className="split">
-          <div className="words">
-            <p className="small">하루예약 QA 데모 (개인 프로젝트)</p>
-            <h1>어떤 구조로 보면 이런 이슈를 탐지할 수 있을까?</h1>
-            <p>정답은 아니지만 제가 고른 방법이에요. 가상 예약 서비스에 적용하고 결과를 확인했어요.</p>
-            <p className="small">네이버 예약의 공개된 이용 규칙만 참고했고, 네이버와 관계없는 비공식 포트폴리오예요.</p>
-          </div>
-          <table className="tries">
-            <thead><tr><th scope="col">놓치기 쉬운 이슈</th><th scope="col">찾는 구조</th></tr></thead>
-            <tbody>{methods.map((m) => <tr key={m.id}><th scope="row">{m.issue}</th><td><b>{m.structure}</b></td></tr>)}</tbody>
-          </table>
-        </div>
+        <>
+          <p className="small">하루예약 QA 데모 (개인 프로젝트)</p>
+          <h1>어떤 구조로 보면 이런 이슈를 탐지할 수 있을까?</h1>
+          <p className="answer">{headline(results)}</p>
+          <Overview results={results} />
+          <p className="small">네이버 예약의 공개된 이용 규칙만 참고한 비공식 포트폴리오예요. 네이버와 관계없어요.</p>
+        </>
       ),
     },
     ...applied,
@@ -54,11 +50,11 @@ function slidesFor(results: Results): Slide[] {
       body: (
         <div className="split">
           <div className="words">
-            <h2>실패는 재현해서 나누고, 고친 버전에서 다시 확인해요</h2>
-            <p>한 번 실패했다고 결함으로 보지 않아요. 새로 만든 같은 환경에서 두 번 더 돌려 결함과 환경 문제를 나눠요.</p>
+            <h2>실패는 두 번 더 확인하고, 고친{'\u00a0'}뒤에도 다시 돌려요</h2>
+            <p>한 번의 실패는 환경 탓일 수 있어, 같은 환경을 새로 만들어 다시 확인해요.</p>
             <dl className="score">
-              <div><dt>v1.0 (결함을 심은 버전)</dt><dd><b className="defect">결함 {defects.length}건</b> 통과 {countOf(results, '1.0', 'pass')}건</dd></div>
-              <div><dt>v1.1 (고친 버전)</dt><dd><b className="pass">통과 {passed}건</b> {passed === cases.length ? '모두 고쳐짐' : `남은 문제 ${cases.length - passed}건`}</dd></div>
+              <div><dt>v1.0 결함을 숨긴 버전</dt><dd><b className="defect">결함 {defects.length}건</b> 통과 {countOf(results, '1.0', 'pass')}건</dd></div>
+              <div><dt>v1.1 고친 버전</dt><dd><b className="pass">통과 {passed}건</b> {passed === cases.length ? '모두 고쳐짐' : `남은 문제 ${cases.length - passed}건`}</dd></div>
             </dl>
           </div>
           <SortBoard results={results} shown={defects.length} />
@@ -76,7 +72,7 @@ function slidesFor(results: Results): Slide[] {
           </div>
           <div>
             <ProofTable proof={proof} />
-            <p className="small">바꾼 사본은 이 확인을 하려고 코드의 <code>{proof.change.from}</code>을 <code>{proof.change.to}</code>으로 바꾼 것이에요.</p>
+            <p className="small">확인하려고 사본의 <code>{proof.change.from}</code>을 <code>{proof.change.to}</code>으로 바꿔 돌렸어요.</p>
           </div>
         </div>
       ),
@@ -88,7 +84,7 @@ function slidesFor(results: Results): Slide[] {
           <h2>이렇게 만들고 돌렸어요</h2>
           <table className="tries about">
             <tbody>
-              <tr><th scope="row">실행</th><td>{environment.runner}에서 Playwright 테스트 {releases['1.1'].tests}개를 두 버전에 똑같이 돌려요. 이 결과는 {formatTime(results.ranAt)} 기록이에요.</td></tr>
+              <tr><th scope="row">실행</th><td>{environment.runner}에서 Playwright 테스트 {releases['1.1'].tests}개를 두 버전에 똑같이 돌려요.<br /><span className="small">{formatTime(results.ranAt)} 기록</span></td></tr>
               <tr><th scope="row">코드 구조</th><td>예약, 금액, 탐색, 로그인을 모듈로 나눠, 바뀐 기능의 파일만 고쳐요.</td></tr>
               <tr><th scope="row">작성</th><td>{authors.map((author) => <Fragment key={author}><span className="keep">{cases.filter((c) => c.author === author).map((c) => c.id).join(', ')}</span>: {author}<br /></Fragment>)}나머지 TC는 AI 에이전트가 작성했어요.</td></tr>
               <tr><th scope="row">찾기 어려운 것</th><td>마지막 한 자리에 여러 명이 동시에 예약하는 문제, 사양에 적혀 있지 않은 문제</td></tr>

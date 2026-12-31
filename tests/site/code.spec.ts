@@ -29,6 +29,7 @@ test('TC마다 저장소에 있는 코드를 그대로 보여 준다', async ({ 
 test('결과 목록에서 그 TC의 코드로 바로 가고, 불러 쓰는 코드는 접혀 있다', async ({ page }) => {
   await page.goto(SITE_URL);
   const row = page.getByTestId('case').filter({ has: page.getByText('TC-22', { exact: true }) });
+  await page.getByTestId('group').filter({ has: row }).locator('> summary').click();
   await row.locator('summary').click();
   await row.getByRole('link', { name: 'TC-22 테스트 코드 보기' }).click();
   await expect(page.getByRole('heading', { level: 2 }).filter({ hasText: 'TC-22' })).toBeVisible();
