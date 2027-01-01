@@ -1,0 +1,7 @@
+.app { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; }
+.app header, .app .phone, .app footer { width: 100%; max-width: 430px; padding-inline: 20px; }
+.app header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--line); }
+.app header a { color: inherit; font-weight: 700; text-decoration: none; line-height: 44px; }
+.app header button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-size: 15px; }
+.app .phone { padding-block: 20px 32px; }
+.app footer { padding-block: 16px 24px; color: var(--muted); font-size: 14px; }

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="네이버 예약의 예약 상태 흐름을 분석해 정상과 결함 기준, 테스트 시나리오, 스크립트로 옮긴 비공식 개인 QA 포트폴리오" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>예약 상태가 바뀔 때, 어디서 이슈가 날까? · 하루예약 QA 데모</title>
+  </head>
+  <body>
+    <div class="top">
+      <div class="w">
+        <div class="logo"><img src="/favicon.svg" width="26" height="26" alt="" /><span>하루예약 QA 데모</span></div>
+        <nav aria-label="순서"><a href="#s1">1 분석</a><a href="#s2">2 기준</a><a href="#s3">3 시나리오</a><a href="#s4">4 스크립트</a></nav>
+      </div>
+    </div>
+    <main class="w">
+      <div class="hero">
+        <h1>예약 상태가 바뀔 때, 어디서 이슈가 날까?</h1>
+        <p>네이버 예약의 예약 흐름을 상태와 화면으로 나누고, 길마다 정상과 결함을 정해 테스트로 옮겨요.</p>
+        <small>네이버와 관계없는 비공식 개인 포트폴리오예요. 자동 테스트는 직접 만든 작은 화면에서만 돌리고, 네이버에서는 돌리지 않아요.</small>
+      </div>
+      <section id="s0">
+        <h2>실제 서비스 네이버 예약을 보고 만들었어요</h2>
+        <p class="lead">기능을 사양 문장으로 적고, 그 순서만 본뜬 작은 화면에서 스크립트를 돌려요.</p>
+        <div class="box">
+          <div class="basis">
+            <div><b>분석한 서비스</b><strong>네이버 예약</strong><p>예약 내역과 예약 취소 과정</p></div>
+            <div><b>분석한 기능</b><strong>예약 상태가 바뀌는 흐름</strong><p>신청부터 확정, 취소와 환불, 이용완료까지</p></div>
+            <div><b>사양의 근거</b><strong>직접 본 앱 화면과 공개 자료</strong><p>취소한 예약과 이용완료는 2027년 1월 1일 안드로이드 앱에서 봤어요. 취소하는 과정은 <span class="tag public">앱 확인 전</span></p></div>
+          </div>
+          <ol class="chain">
+            <li><b>기능</b>예약을 취소하는 화면</li>
+            <li><b>사양</b>취소하기 전에 수수료와 환불 금액을 알려 준다</li>
+            <li><b>시나리오</b>SC-01의 3단계, 취소 안내 화면</li>
+            <li><b>스크립트</b>TC-21의 3번 단계</li>
+          </ol>
+        </div>
+      </section>
+      <section id="s1">
+        <h2>1. 예약이 지나가는 길을 그려요</h2>
+        <p class="lead">선을 누르면 그 길의 기준, 시나리오, 스크립트가 아래에 열려요.</p>
+        <div class="box graph">
+          <div id="graph"></div>
+          <div class="key"><span><i></i>끝까지 볼 수 있는 길</span><span><i class="next"></i>다음 단계에서 만들 길</span></div>
+        </div>
+      </section>
+      <section id="s2">
+        <div class="path" id="path"></div>
+        <h2>2. 무엇이 정상이고 무엇이 결함인지 정해요</h2>
+        <p class="lead" id="criteria-lead"></p>
+        <div class="box" id="criteria"></div>
+      </section>
+      <section id="s3">
+        <h2>3. 화면이 바뀌는 순서대로 시나리오를 써요</h2>
+        <p class="lead" id="scenario-lead"></p>
+        <div class="box" id="scenario"></div>
+      </section>
+      <section id="s4">
+        <h2>4. 시나리오를 스크립트로 옮겨 돌려요</h2>
+        <p class="lead" id="script-lead"></p>
+        <div class="box" id="script"></div>
+      </section>
+    </main>
+    <footer class="w">
+      <p>예약과 금액은 모두 가상이에요. 네이버의 화면, 로고, 문구는 쓰지 않고 순서와 규칙만 참고했어요.</p>
+      <p>이 페이지와 작은 화면은 AI 에이전트가 만들고, TC의 케이스와 TC-21의 흐름은 직접 정하고 썼어요. TC-22와 23의 코드는 TC-21을 본떠 에이전트가 채웠어요.</p>
+      <p><a href="https://github.com/agagtmdtlr/booking-qa-demo">코드와 사양 문서 보기</a></p>
+    </footer>
+    <script type="module" src="./site/main.ts"></script>
+  </body>
+</html>

@@ -1,73 +1,23 @@
-# =============================================================================
-# qa.yml — 예약 스토어 QA 데모: 같은 TC로 v1.0과 v1.1을 검증
-#
-# 필요한 Repository Secrets: 없음 (GITHUB_TOKEN은 GitHub Actions가 자동 제공)
-# 선택 Repository Variable: QA_BASE_URL — 배포 후 자동 실행이 검증할 사이트 주소
-#
-# 언제 실행되나
-#   - main 배포 완료(deploy.yml): 방금 배포된 주소를 검증
-#   - pull_request: 아직 배포되지 않은 변경이므로 러너에서 빌드해 검증
-#   - workflow_dispatch: 주소를 골라 수동 실행 (local이면 러너에서 빌드)
-#
-# 통과 기준 (QA_GATE)
-#   - v1.1(고친 버전)의 모든 TC가 통과한다.
-#   - v1.0에 심은 결함을 빠짐없이 찾고, 다른 TC를 결함으로 잘못 판정하지 않는다.
-#
-# 이슈 등록
-#   - v1.1에서 결함이 나오면 진짜 회귀이므로 GitHub Issues에 자동 등록한다.
-#   - v1.0의 심은 결함은 수동 실행에서 report_to_github를 켰을 때만 등록한다.
-# =============================================================================
-name: QA E2E (Playwright → GitHub Issues)
+# PR의 빌드를 띄워 작은 화면과 첫 화면을 검증한다. 네이버에는 접속하지 않는다.
+name: QA (Playwright)
 
 on:
   workflow_dispatch:
-    inputs:
-      base_url:
-        description: '검증할 사이트 주소 (local = 러너에서 빌드해 검증)'
-        required: false
-        type: string
-        default: 'https://agagtmdtlr.github.io/booking-qa-demo/'
-      report_to_github:
-        description: 'v1.0에서 찾은 결함도 GitHub Issues에 등록 (이미 열린 이슈에는 코멘트)'
-        required: false
-        type: boolean
-        default: false
-  workflow_run:
-    workflows: ['Deploy (GitHub Pages)']
-    types: [completed]
-    branches: [main]
   pull_request:
     branches: [main]
-    paths:
-      - 'app/**'
-      - 'site/**'
-      - 'qa/**'
-      - 'tests/**'
-      - 'scripts/**'
-      - '.github/workflows/qa.yml'
-      - 'package.json'
-      - 'package-lock.json'
-      - '*.config.ts'
-      - 'vite.release.ts'
 
 permissions:
   contents: read
-  issues: write
 
-# 같은 브랜치에서 중복 실행되면 이전 실행을 취소
 concurrency:
-  group: qa-e2e-${{ github.ref }}-${{ github.event_name }}
+  group: qa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # 사본의 조건을 일부러 바꿔, 취소 규칙 테스트가 그 결함을 잡는지 확인한다. 이슈는 등록하지 않는다.
-  cancel-rule:
-    name: 바꾼 사본에서 취소 규칙 테스트 확인
-    if: ${{ github.event_name == 'pull_request' }}
+  test:
+    name: 작은 화면 검증
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -75,89 +25,14 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
+      - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
-      - run: npm run check:cancel-rule
-
-  e2e:
-    name: v1.0에서 찾고 v1.1에서 재검증
-    # 배포가 건너뛰어졌거나 실패했으면 검증할 대상이 없다.
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      SITE: ${{ github.event_name == 'pull_request' && 'local' || inputs.base_url || vars.QA_BASE_URL || 'https://agagtmdtlr.github.io/booking-qa-demo/' }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
-    steps:
-      - name: 저장소 체크아웃
-        uses: actions/checkout@v7
-        with:
-          # 배포 후 실행이면 배포된 커밋의 테스트를 쓴다.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run test:unit
-      - name: Playwright 브라우저 설치 (Chromium)
-        run: npx playwright install --with-deps chromium
-
-      - name: 검증할 주소 정하기
-        run: |
-          if [ "$SITE" = "local" ]; then
-            npm run typecheck
-            npm run build
-            nohup npm run serve > /tmp/serve.log 2>&1 &
-            url="http://localhost:5173/booking-qa-demo/"
-            curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-connrefused --output /dev/null "$url"
-          else
-            # 하위 경로에서도 상대 경로가 이어지도록 끝에 / 를 보장
-            url="${SITE%/}/"
-          fi
-          echo "BASE_URL=$url" >> "$GITHUB_ENV"
-          echo "검증 대상: $url"
-
-      - name: 두 버전 검증과 판정
-        env:
-          QA_GATE: 'true'
-        run: npm run qa
-
-      - name: 안내 화면이 기록과 같은지 확인
-        if: ${{ !cancelled() }}
-        env:
-          QA_RUN: site
-        run: npx playwright test --project=site
-
-      - name: 아티팩트 업로드 — playwright-report
+      - run: npm test
+      - run: npm run results
+      - uses: actions/upload-artifact@v7
         if: always()
-        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 14
-
-      - name: 아티팩트 업로드 — test-results (스크린샷·Trace·evidence.json)
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-results-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: v1.1의 결함 → GitHub Issues
-        if: failure()
-        env:
-          RELEASE: '1.1'
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/report-to-github.mjs
-
-      - name: v1.0의 심은 결함 → GitHub Issues (수동 실행에서 고른 경우)
-        if: ${{ !cancelled() && inputs.report_to_github }}
-        env:
-          RELEASE: '1.0'
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/report-to-github.mjs
