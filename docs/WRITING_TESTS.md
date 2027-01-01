@@ -1,8 +1,8 @@
 # 스크립트 쓰는 방법
 
-TC-21~23의 자리는 [`tests/scenarios/cancel.spec.ts`](../tests/scenarios/cancel.spec.ts)에 있다. 단계와 기대 결과는 [ANALYSIS.md](ANALYSIS.md)의 시나리오를 따른다.
+TC-21~23은 [`tests/scenarios/cancel.spec.ts`](../tests/scenarios/cancel.spec.ts)에 있다. 단계와 기대 결과는 [ANALYSIS.md](ANALYSIS.md)의 시나리오를 따른다.
 
-1. `test.fixme(`를 `test(`로 바꾼다. 바꾸기 전에는 건너뛰고, 첫 화면에는 "직접 작성 예정"으로 보인다.
+1. 새 TC는 `test.fixme(`로 자리를 먼저 만들고, 다 쓰면 `test(`로 바꾼다. 바꾸기 전에는 건너뛰고, 첫 화면에는 "직접 작성 예정"으로 보인다.
 2. 첫 줄의 가져오기를 필요한 만큼 늘린다.
 
    ```ts

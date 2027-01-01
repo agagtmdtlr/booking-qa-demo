@@ -23,6 +23,8 @@ export function scriptOf(tc: string): Script {
 /** 누가 썼는지. 여기에 없으면 직접 쓴 것이다. */
 const AUTHORS: Record<string, string> = {
   'TC-21': '직접 쓰고 AI 에이전트와 고침',
+  'TC-22': '직접 고른 케이스, 코드는 AI 에이전트',
+  'TC-23': '직접 고른 케이스, 코드는 AI 에이전트',
 };
 export const authorOf = (tc: string): string => AUTHORS[tc] ?? '직접 작성';
 
