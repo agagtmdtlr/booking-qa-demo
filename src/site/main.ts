@@ -3,7 +3,7 @@ import './site.css';
 import { render, won } from '../app/views.ts';
 import { graph } from './graph.ts';
 import { cancelScenario, DAY_REASON, DAYS, NOT_COVERED, PATHS, SPEC_REFUND, type Basis, type PathId, type Scenario, type Step } from './paths.ts';
-import { loadResults, scriptOf, type Results } from './scripts.ts';
+import { authorOf, loadResults, scriptOf, type Results } from './scripts.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 const all = <T extends Element = HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)];
@@ -141,7 +141,7 @@ function drawScript(s: Scenario | null): void {
   const { written, lines } = scriptOf(s.tc);
   const result = written ? results.tests[s.tc] : undefined;
   const ran = results.ranAt && new Date(results.ranAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' });
-  $('script').innerHTML = `<div class="head"><h3>${s.tc}</h3><span class="tag ${written ? 'app' : 'public'}">${written ? '직접 작성' : '직접 작성 예정'}</span></div>
+  $('script').innerHTML = `<div class="head"><h3>${s.tc}</h3><span class="tag ${written ? 'app' : 'public'}">${written ? authorOf(s.tc) : '직접 작성 예정'}</span></div>
     ${written ? '' : '<p class="notice">단계만 적어 둔 자리예요. 작은 화면을 움직이는 코드가 여기에 들어가요.</p>'}
     <pre class="code" tabindex="0" aria-label="${s.tc} 테스트 코드">${lines.map(({ text, step: n }) => `<span${n ? ` data-line="${n - 1}"` : ''}>${escape(text) || ' '}</span>`).join('')}</pre>
     ${result ? `<p class="result ${result}"><b>${result === 'passed' ? '통과' : '실패'}</b> ${ran}에 이 화면에서 돌렸어요.${results.runUrl ? ` <a href="${results.runUrl}">실행 기록</a>` : ''}</p>` : ''}`;

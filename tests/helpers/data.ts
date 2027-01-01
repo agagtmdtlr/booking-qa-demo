@@ -10,5 +10,11 @@ export function dayAfter(days: number): string {
   return kst.toISOString().slice(0, 10);
 }
 
+/** 화면에 보이는 날짜 모양. 예: monthDay('2027-01-04') → '1월 4일' */
+export function monthDay(date: string): string {
+  const [, month, day] = date.split('-').map(Number);
+  return `${month}월 ${day}일`;
+}
+
 /** 예: won(10000) → '10,000원' */
 export const won = (amount: number): string => `${amount.toLocaleString('ko-KR')}원`;

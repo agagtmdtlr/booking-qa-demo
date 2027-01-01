@@ -20,6 +20,12 @@ export function scriptOf(tc: string): Script {
   return { written: !code.startsWith('test.fixme'), lines };
 }
 
+/** 누가 썼는지. 여기에 없으면 직접 쓴 것이다. */
+const AUTHORS: Record<string, string> = {
+  'TC-21': '케이스와 흐름은 직접, 함수 이름은 AI 에이전트와 고침',
+};
+export const authorOf = (tc: string): string => AUTHORS[tc] ?? '직접 작성';
+
 export interface Results {
   ranAt: string | null;
   runUrl: string | null;

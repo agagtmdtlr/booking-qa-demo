@@ -1,5 +1,5 @@
 import { expect, test } from '../helpers/booking.ts';
-import { dayAfter } from '../helpers/data.ts';
+import { dayAfter, monthDay } from '../helpers/data.ts';
 
 // AI 에이전트가 만든 화면이 제대로 움직이는지 보는 점검. 취소 규칙과 금액은 tests/scenarios에서 확인한다.
 
@@ -42,8 +42,7 @@ test('취소한 예약은 취소 내역으로 옮겨지고, 취소 과정이 다
   await expect(booking.title).toHaveText('취소 내역');
   const cancelled = booking.row(dayAfter(3));
   await expect(booking.status(cancelled)).toHaveText('취소');
-  const [, month, day] = dayAfter(0).split('-').map(Number);
-  await expect(booking.cancelledOn(cancelled)).toContainText(`${month}월 ${day}일`);
+  await expect(booking.cancelledOn(cancelled)).toContainText(monthDay(dayAfter(0)));
   await expect(booking.row(dayAfter(2))).toHaveCount(0);
 
   await booking.openDetail(cancelled);
